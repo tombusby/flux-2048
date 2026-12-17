@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux · The 16,384 merge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="film">
+<header><h1>Flux</h1><a class="watch" href="index.html">Open game ↗</a></header>
+<div class="layout">
+<section>
+<div class="stats">
+<div><small>Score</small><strong id="score"></strong></div>
+<div><small>Move</small><strong id="move"></strong></div>
+<div><small>Retries</small><strong id="retries"></strong></div>
+</div>
+<div id="board" aria-label="Recorded board"></div>
+<div class="row scrub"><label for="timeline">Move</label><input id="timeline" type="range" min="0" step="1"><output id="total"></output></div>
+<div class="actions">
+<button id="prev" aria-label="Previous move">←</button>
+<button id="play">▶ Play</button>
+<button id="next" aria-label="Next move">→</button>
+<select id="speed" aria-label="Playback speed"><option value="2">2 / s</option><option value="6" selected>6 / s</option><option value="30">30 / s</option><option value="100">100 / s</option></select>
+</div>
+</section>
+<aside>
+<div class="panel goal">
+<small>Recorded game · assisted</small>
+<h2>The 16,384 merge</h2>
+<p>This five-cell model chose moves using lookahead. It could redraw a spawn once. Snake guidance was off.</p>
+<div id="jumps"></div>
+<p id="event" aria-live="polite"></p>
+</div>
+<div class="panel bonus goal">
+<h2>How to watch</h2>
+<p>Choose a milestone to see the moves leading up to it. Playback pauses at the selected move. Use the slider or arrow keys to explore the rest of the game.</p>
+<p>The final score was <b>284,432</b>. The player used 4,616 retries in 11,087 moves.</p>
+</div>
+</aside>
+</div>
+</main>
+<script src="engine.js"></script><script src="board.js"></script><script src="recording.js"></script><script src="replay.js"></script>
+</body></html>

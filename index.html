@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux · Neural tile puzzle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux</h1>
+<div class="actions"><button id="undo" title="Undo last move (Z)">Undo</button><button id="new"><span aria-hidden="true">↻</span> New game</button></div>
+</header>
+<div class="layout">
+<section>
+<div class="stats">
+<div><small>Score</small><strong id="score">0</strong></div>
+<div><small>Best</small><strong id="best">0</strong></div>
+<div><small>Moves</small><strong id="moves">0</strong></div>
+</div>
+<div class="frame">
+<div id="board" aria-label="Game board"></div>
+<div id="end" hidden><h2 id="message"></h2><button id="resume"></button></div>
+</div>
+<p class="instructions">Use <b>arrow keys</b> or <b>swipe</b> to slide. Merge equal tiles to score points.</p>
+<div class="panel goal">
+<div class="row"><h2>Snake tracker</h2><strong id="chain"></strong></div>
+<p>Counts tiles in a zigzag from the highest tile in a corner. Each tile must be half the previous one.</p>
+<small id="record"></small>
+<p id="experiment">Score only learns from final scores. The tracker just observes.</p>
+<a class="watch" href="replay.html" target="_blank" rel="noopener">Watch the 16,384 merge ↗</a>
+<button id="replay">Replay game 47 · moves 910–930</button>
+</div>
+</section>
+<aside>
+<div class="panel">
+<div class="row"><h2>Neural pilot</h2><small id="status">Idle</small></div>
+<label class="row setting">Player<select id="player"><option value="wide">5 cells · 350k</option><option value="extended">4 cells · 270k</option><option value="quad">4 cells · 170k</option><option value="deep70">Dense · λ 0.70</option><option value="deep95">Dense · λ 0.95</option><option value="sym">Dense · symmetry</option><option value="pairs">2 cells · 100k</option><option value="score">2 cells · 30k</option><option value="snake">Snake · self-play</option><option value="classic">Original MLP</option></select></label>
+<div class="network">
+<canvas id="net" width="600" height="284" aria-label="Neural network showing activations for the suggested move"></canvas>
+<div class="row" id="legend"></div>
+</div>
+<div class="row"><small>Move ratings</small><span id="suggest"></span></div>
+<div id="ratings"></div>
+<div class="actions"><button id="play">▶ Auto-play</button><button id="step">Step →</button></div>
+<div class="row setting"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="100" value="6"><output id="rate"></output></div>
+<label class="row setting">Lookahead<input type="checkbox" id="search" checked></label>
+<div id="guidance"><label class="row setting">Favor snake order<input type="checkbox" id="steer"></label></div>
+<div id="retryPanel">
+<label class="row setting">AI retry once per move<input type="checkbox" id="retry"></label>
+<p class="instructions" id="retryInfo"></p>
+</div>
+</div>
+<div class="panel bonus">
+<label class="row"><h2>Flux bonus</h2><input type="checkbox" id="bonus"></label>
+<div id="meter"></div>
+<div id="hint">Every 8th merge skips a tile spawn.</div>
+</div>
+</aside>
+</div>
+<section class="panel study" id="study" hidden>
+<div class="row"><h2>Playing style</h2><small>200 games · unassisted</small></div>
+<div class="studyGrid">
+<div>
+<label for="focus">Tile to track</label>
+<select id="focus"><option value="0">Largest</option><option value="1">Half the largest</option><option value="2">One quarter</option><option value="3">One eighth</option></select>
+<div id="heat" aria-label="Tile location frequencies"></div>
+</div>
+<div>
+<p id="description"></p>
+<dl>
+<div><dt>Average score</dt><dd id="avg"></dd></div>
+<div><dt>Reached 4096 or higher</dt><dd id="reached"></dd></div>
+<div><dt>Built an 8+ tile snake</dt><dd id="runs"></dd></div>
+<div><dt>Longest snake</dt><dd id="longest"></dd></div>
+</dl>
+<p>These results use the same starting seeds for every player, with retries, steering and lookahead off. The map counts boards with a peak of at least 256 and the selected tile present. Ties split the count.</p>
+</div>
+</div>
+<div id="training" hidden>
+<div class="row"><small>Training score</small><span id="batch"></span></div>
+<div id="curve"></div>
+<div class="row"><span id="first"></span><span id="last"></span></div>
+</div>
+</section>
+</main>
+<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="report.js"></script><script src="app.js"></script>
+</body></html>

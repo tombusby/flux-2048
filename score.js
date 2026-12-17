@@ -26,19 +26,52 @@ const ScoreOnly=(()=>{
     return gap>2 ? board.map(r=>r>gap?r-1:r) : board;
   }
   function adjusted(score,undos){
-    return score/Math.max(1,undos);
+    return Math.max(0,score-outcomes.cost*Math.max(0,undos-1));
   }
-  // A losing spawn fills the last empty cell. Only the other rank can save it.
+  const outcomes=typeof module==='undefined'?undoWeights:require('./undoWeights');
+  function merge(b){
+    for(let i=0;i<16;i++) if(b[i] && ((i%4 && b[i]===b[i-1]) || (i>=4 && b[i]===b[i-4]))) return true;
+    return false;
+  }
+  // Match undo/train.cpp. We only need slide simulation for a single hole
+  // with no merges. Each legal slide then leaves exactly one empty cell.
+  function risk(first){
+    const b=first.board,empty=b.indexOf(0);
+    if((empty>=0 && b.indexOf(0,empty+1)>=0) || merge(b)) return -1;
+    const trial=b.slice();
+    trial[first.added]=0;
+    let chances=0;
+    for(let i=0;i<16;i++) if(!trial[i]){
+      trial[i]=1; if(merge(trial)) chances+=9;
+      trial[i]=2; if(merge(trial)) chances++;
+      trial[i]=0;
+    }
+    if(!chances) return -1;
+    if(empty<0) return Number(chances>=5);
+    let danger=10;
+    for(let d=0;d<4;d++){
+      const next=F.slide(first,d);
+      if(!next) continue;
+      const t=next.board,i=t.indexOf(0);
+      t[i]=1; let loss=merge(t)?0:9;
+      t[i]=2; if(!merge(t)) loss++;
+      danger=Math.min(danger,loss);
+      if(!danger) return -1;
+    }
+    return (danger>=9?2:4)+Number(chances>=10);
+  }
+  function worthRetry(group,undos){
+    if(group<0) return false;
+    const row=outcomes.groups[group];
+    return (undos===0?row.free:row.paid)>0;
+  }
   function retry(state,d,random=Math.random,undos=0){
     const first=F.advance(state,d,random);
-    if(!first || first.skip || undos || first.board.includes(0)) return first;
-    const playable=s=>F.directions.some((_,dir)=>F.slide(s,dir));
-    if(playable(first)) return first;
-    const alternate={...first,board:first.board.slice()};
-    alternate.board[first.added]=3-first.board[first.added];
-    if(!playable(alternate)) return first;
-    return {...F.advance(state,d,random),retried:true};
+    if(!first || first.skip) return first;
+    const group=risk(first);
+    if(!worthRetry(group,undos)) return first;
+    return {...F.advance(state,d,random),retried:true,risk:group};
   }
-  return {value:pairValue,rank,retry,adjusted,transfer};
+  return {value:pairValue,rank,retry,adjusted,transfer,risk,worthRetry,undoCost:outcomes.cost};
 })();
 if(typeof module!=='undefined') module.exports=ScoreOnly;

@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const arrows=['↑','→','↓','←'];
 let state, choice, timer, overlay, continued, longest=0, best=0;
-try { best=Number(localStorage.fluxAdjustedBest)||0; } catch {}
+try { best=Number(localStorage.fluxLinearBest)||0; } catch {}
 let random=Math.random, replaying=false, replayEnd=0, previous=null, undos=0;
 const dense={sym:Deep.create(symWeights),deep70:Deep.create(deep70Weights),deep95:Deep.create(deep95Weights)};
 if(typeof longWeights!=='undefined') dense.long=Deep.create(longWeights);
@@ -92,7 +92,7 @@ function controls() {
   $('search').disabled=replaying || pairMode();
   $('steer').disabled=replaying;
   $('retryInfo').textContent=$('retry').checked?
-    (undos?'Rescue spent.':'One rescue if a spawn ends the game and a different tile could save it.'):
+    'Redraws at most once per move when the predicted gain covers the cost.':
     'Off by default. Manual undo pauses play. Press Z to undo.';
   $('status').textContent=timer?'Playing':overlay?'Paused':'Idle';
   $('status').classList.toggle('on',!!timer);
@@ -107,7 +107,7 @@ function stop() {
 function render() {
   paintBoard($('board'),state);
   const score=ScoreOnly.adjusted(state.score,undos);
-  $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undo'+(undos===1?'':'s')+' · First undo free';
+  $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undo'+(undos===1?'':'s')+' · First free, then −'+ScoreOnly.undoCost.toLocaleString()+' each';
   $('score').textContent=score.toLocaleString();
   $('moves').textContent=state.moves.toLocaleString();
   $('meter').innerHTML=Array.from({length:8},(_,i)=>'<span class="'+(i<state.charge?'full':'')+'"></span>').join('');
@@ -120,7 +120,7 @@ function render() {
   overlay=length===16 && Math.max(...state.board)===17?'Full snake!':!choice?'Game over':!snakeMode() && !continued && state.board.some(v=>v>=11)?'2048 reached!':null;
   if(!choice || overlay==='Full snake!'){
     best=Math.max(best,score);
-    try {localStorage.fluxAdjustedBest=best;} catch {}
+    try {localStorage.fluxLinearBest=best;} catch {}
   }
   $('best').textContent=best.toLocaleString();
   $('end').hidden=!overlay;

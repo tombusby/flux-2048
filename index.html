@@ -19,7 +19,7 @@
 <div><small>Best finish</small><strong id="best">0</strong></div>
 <div><small>Moves</small><strong id="moves">0</strong></div>
 </div>
-<p class="instructions" id="scoreInfo" title="Score equals raw points divided by the number of undos, with a minimum divisor of one."></p>
+<p class="instructions" id="scoreInfo" title="First undo free. Each additional undo costs 1,000 points. Score cannot fall below zero."></p>
 <div class="frame">
 <div id="board" aria-label="Game board"></div>
 <div id="end" hidden><h2 id="message"></h2><button id="resume"></button></div>
@@ -50,7 +50,7 @@
 <label class="row setting">Lookahead<input type="checkbox" id="search" checked></label>
 <div id="guidance"><label class="row setting">Favor snake order<input type="checkbox" id="steer"></label></div>
 <div id="retryPanel">
-<label class="row setting">AI rescue once per game<input type="checkbox" id="retry"></label>
+<label class="row setting">Learned AI undo<input type="checkbox" id="retry"></label>
 <p class="instructions" id="retryInfo"></p>
 </div>
 </div>
@@ -87,5 +87,5 @@
 </div>
 </section>
 </main>
-<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="longWeights.js"></script><script src="six.js"></script><script src="sixBundle.js"></script><script src="report.js"></script><script src="app.js"></script>
+<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="undoWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="longWeights.js"></script><script src="six.js"></script><script src="sixBundle.js"></script><script src="report.js"></script><script src="app.js"></script>
 </body></html>

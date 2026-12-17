@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id);
 const arrows=['↑','→','↓','←'];
 let state, choice, timer, overlay, continued, longest=0, best=0;
-try { best=Number(localStorage.fluxBest)||0; } catch {}
-let random=Math.random, replaying=false, replayEnd=0, previous=null, retries=0;
+try { best=Number(localStorage.fluxAdjustedBest)||0; } catch {}
+let random=Math.random, replaying=false, replayEnd=0, previous=null, undos=0;
 const dense={sym:Deep.create(symWeights),deep70:Deep.create(deep70Weights),deep95:Deep.create(deep95Weights)};
 if(typeof longWeights!=='undefined') dense.long=Deep.create(longWeights);
 const wideValue=typeof wideWeights==='undefined'?null:Wide.create(wideWeights);
@@ -13,6 +13,9 @@ function denseMode(){return Object.hasOwn(dense,$('player').value);}
 function quadMode(){return ['six','wide','quad','extended'].includes($('player').value);}
 function pairMode(){return ['score','pairs'].includes($('player').value);}
 function scoreMode(){return pairMode() || quadMode() || denseMode();}
+function useTransfer(s){
+  return ['wide','six'].includes($('player').value) && s.board.includes(14) && !s.board.some(r=>r>14);
+}
 function learnedValue(board,parts){
   if(denseMode()) return dense[$('player').value](board,parts);
   if($('player').value==='six') return sixValue(board,parts);
@@ -22,7 +25,8 @@ function learnedValue(board,parts){
 }
 function scoreRanks(s){
   const steer=quadMode() && $('steer').checked;
-  const leaf=b=>learnedValue(b)+(steer?12*Snake.order(b,0):0);
+  const transfer=useTransfer(s);
+  const leaf=b=>learnedValue(transfer?ScoreOnly.transfer(b):b)+(steer?12*Snake.order(b,0):0);
   return !pairMode() && $('search').checked?Snake.rank(s,2,0,leaf):ScoreOnly.rank(s,leaf);
 }
 function snakeMode(){return $('player').value!=='classic';}
@@ -34,7 +38,7 @@ function drawNetwork(r) {
   if(!r) return;
   if(snakeMode()){
     const parts=[];
-    if(scoreMode()) learnedValue(r.board,parts);
+    if(scoreMode()) learnedValue(useTransfer(state)?ScoreOnly.transfer(r.board):r.board,parts);
     else Snake.value(r.board,parts);
     const max=Math.max(...parts.map(Math.abs),.001);
     const isDense=denseMode(),isPair=pairMode();
@@ -71,6 +75,7 @@ function evaluate() {
     const assisted=quadMode() && $('steer').checked;
     $('experiment').textContent=assisted?'Snake order affects move ratings. The trained weights stay fixed.':
       'Trained on game points alone. The snake tracker only observes.';
+    if(useTransfer(state)) $('experiment').textContent+=' Using 8,192 patterns for 16,384 when a lower rank is absent.';
   }
   const ranks=scoreMode()?scoreRanks(state):snakeMode()?Snake.rank(state,$('search').checked?3:1):Flux.rank(state,model,$('search').checked?2:1);
   choice=Flux.choose(ranks);
@@ -87,7 +92,7 @@ function controls() {
   $('search').disabled=replaying || pairMode();
   $('steer').disabled=replaying;
   $('retryInfo').textContent=$('retry').checked?
-    'AI redraws below-average spawns once. Retries this game '+retries:
+    (undos?'Rescue spent.':'One rescue if a spawn ends the game and a different tile could save it.'):
     'Off by default. Manual undo pauses play. Press Z to undo.';
   $('status').textContent=timer?'Playing':overlay?'Paused':'Idle';
   $('status').classList.toggle('on',!!timer);
@@ -101,9 +106,10 @@ function stop() {
 }
 function render() {
   paintBoard($('board'),state);
-  best=Math.max(best,state.score);
-  try {localStorage.fluxBest=best;} catch {}
-  for(const [k,v] of Object.entries({best,score:state.score,moves:state.moves})) $(k).textContent=v.toLocaleString();
+  const score=ScoreOnly.adjusted(state.score,undos);
+  $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undo'+(undos===1?'':'s')+' · First undo free';
+  $('score').textContent=score.toLocaleString();
+  $('moves').textContent=state.moves.toLocaleString();
   $('meter').innerHTML=Array.from({length:8},(_,i)=>'<span class="'+(i<state.charge?'full':'')+'"></span>').join('');
   $('hint').textContent=!state.bonus?'A new tile appears after every move.':state.skip?'Bonus! No tile spawned.':'Every 8th merge skips a tile spawn.';
   evaluate();
@@ -112,6 +118,11 @@ function render() {
   $('chain').textContent=length+' / 16';
   $('record').textContent='Longest this game '+longest+'  ·  Peak tile '+(2**Math.max(...state.board)).toLocaleString();
   overlay=length===16 && Math.max(...state.board)===17?'Full snake!':!choice?'Game over':!snakeMode() && !continued && state.board.some(v=>v>=11)?'2048 reached!':null;
+  if(!choice || overlay==='Full snake!'){
+    best=Math.max(best,score);
+    try {localStorage.fluxAdjustedBest=best;} catch {}
+  }
+  $('best').textContent=best.toLocaleString();
   $('end').hidden=!overlay;
   if(overlay) {
     stop();
@@ -123,7 +134,7 @@ function render() {
 function reset() {
   stop();
   previous=null;
-  retries=0;
+  undos=0;
   longest=0;
   continued=false;
   random=Math.random;
@@ -135,6 +146,7 @@ function undo(){
   if(!previous) return;
   stop();
   ({state,continued,longest}=previous);
+  undos++;
   previous=null;
   replaying=false;
   render();
@@ -143,10 +155,10 @@ function move(d,ai=false) {
   if(overlay) return;
   if(replaying && d!==choice.d) replaying=false;
   const retry=ai && scoreMode() && !replaying && $('retry').checked;
-  const next=retry?ScoreOnly.retry(state,d,random,s=>ScoreOnly.rank(s,learnedValue)):Flux.advance(state,d,random);
+  const next=retry?ScoreOnly.retry(state,d,random,undos):Flux.advance(state,d,random);
   if(next) {
     previous={state,continued,longest};
-    if(next.retried) retries++;
+    if(next.retried) undos++;
     state=next;
     if(replaying && state.moves===replayEnd){stop();replaying=false;}
     render();
@@ -191,6 +203,7 @@ function showStudy(){
   $('study').hidden=!row;
   if(!row) return;
   trainingChart(row.curve);
+  if(key==='six' && row.gamesTrained>352000) $('batch').textContent='Full-game means by training phase';
   const loc=row.positions[Number($('focus').value)] || row.positions[0];
   const high=Math.max(...loc,1);
   $('heat').innerHTML=loc.map(v=>{
@@ -203,7 +216,7 @@ function showStudy(){
   $('runs').textContent=row.eight+' / '+row.games;
   $('longest').textContent=row.longest+' / 16';
   $('description').textContent=key==='six'?
-    'This player learned corrections to the five-cell model over 2,000 more games. It can score an extra tile in each pattern.':
+    'This player learned corrections to the five-cell model over '+(row.gamesTrained-350000).toLocaleString()+' more full games. It can score an extra tile in each pattern.':
     key==='wide'?
     'This player learned patterns of '+row.width+' cells across eight orientations. It trained for '+row.gamesTrained.toLocaleString()+' games, including the original four-cell training.':
     key==='long'?'This whole-board network continued training to '+row.gamesTrained.toLocaleString()+' games. It receives only tile ranks and game points.':
@@ -274,7 +287,7 @@ $('replay').onclick=()=>{
   random=Flux.rng(clip.seed);
   state=Flux.start(random,false);
   previous=null;
-  retries=0;
+  undos=0;
   longest=0;
   replayEnd=clip.move;
   while(state.moves<replayEnd-20){

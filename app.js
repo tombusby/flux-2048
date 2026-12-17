@@ -7,12 +7,15 @@ let random=Math.random, replaying=false, replayEnd=0, previous=null, retries=0;
 const dense={sym:Deep.create(symWeights),deep70:Deep.create(deep70Weights),deep95:Deep.create(deep95Weights)};
 if(typeof longWeights!=='undefined') dense.long=Deep.create(longWeights);
 const wideValue=typeof wideWeights==='undefined'?null:Wide.create(wideWeights);
+let sixValue=null;
+let activePlayer=$('player').value;
 function denseMode(){return Object.hasOwn(dense,$('player').value);}
-function quadMode(){return ['wide','quad','extended'].includes($('player').value);}
+function quadMode(){return ['six','wide','quad','extended'].includes($('player').value);}
 function pairMode(){return ['score','pairs'].includes($('player').value);}
 function scoreMode(){return pairMode() || quadMode() || denseMode();}
 function learnedValue(board,parts){
   if(denseMode()) return dense[$('player').value](board,parts);
+  if($('player').value==='six') return sixValue(board,parts);
   if($('player').value==='wide') return wideValue(board,parts);
   if(quadMode()) return Snake.rawValue(board,$('player').value==='quad'?quadWeights:extendedWeights,parts);
   return ScoreOnly.value(board,parts,$('player').value==='pairs'?pairWeights:undefined);
@@ -199,7 +202,9 @@ function showStudy(){
   $('reached').textContent=reached+' / '+row.games;
   $('runs').textContent=row.eight+' / '+row.games;
   $('longest').textContent=row.longest+' / 16';
-  $('description').textContent=key==='wide'?
+  $('description').textContent=key==='six'?
+    'This player learned corrections to the five-cell model over 2,000 more games. It can score an extra tile in each pattern.':
+    key==='wide'?
     'This player learned patterns of '+row.width+' cells across eight orientations. It trained for '+row.gamesTrained.toLocaleString()+' games, including the original four-cell training.':
     key==='long'?'This whole-board network continued training to '+row.gamesTrained.toLocaleString()+' games. It receives only tile ranks and game points.':
     key==='sym'?
@@ -228,11 +233,37 @@ function configurePlayer(){
   } else $('search').checked=true;
 }
 $('retry').onchange=controls;
-$('player').onchange=()=>{stop();previous=null;replaying=false;configurePlayer();render();};
+$('player').onchange=async ()=>{
+  stop();
+  const select=$('player'),note=$('loading');
+  if(note) note.hidden=true;
+  if(select.value==='six' && !sixValue){
+    select.value=activePlayer;
+    select.disabled=true;
+    note.hidden=false;
+    note.textContent='Loading six-cell weights…';
+    try{
+      sixValue=await Six.load(wideWeights,sixBundle);
+      select.value='six';
+      note.hidden=true;
+    }catch(error){
+      note.textContent='Could not load six-cell weights. '+error.message;
+      return;
+    }finally{
+      select.disabled=false;
+    }
+  }
+  stop();
+  activePlayer=select.value;
+  previous=null;
+  replaying=false;
+  configurePlayer();
+  render();
+};
 function replayClip(){
   const key=$('player').value;
   if(key==='score') return {game:47,seed:47*89371,move:930};
-  if(key==='wide' || key==='long') return results[key].highlight;
+  if(key==='wide' || key==='long' || key==='six') return results[key].highlight;
 }
 $('replay').onclick=()=>{
   stop();

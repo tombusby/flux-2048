@@ -36,7 +36,8 @@
 <aside>
 <div class="panel">
 <div class="row"><h2>Neural pilot</h2><small id="status">Idle</small></div>
-<label class="row setting">Player<select id="player"><option value="wide">5 cells · 350k</option><option value="extended">4 cells · 270k</option><option value="quad">4 cells · 170k</option><option value="deep70">Dense · λ 0.70</option><option value="deep95">Dense · λ 0.95</option><option value="sym">Dense · symmetry</option><option value="pairs">2 cells · 100k</option><option value="score">2 cells · 30k</option><option value="snake">Snake · self-play</option><option value="classic">Original MLP</option></select></label>
+<label class="row setting">Player<select id="player"><option value="wide">5 cells · 350k</option><option value="six">6 cells · 352k (59 MB)</option><option value="long">Dense · 62k</option><option value="extended">4 cells · 270k</option><option value="quad">4 cells · 170k</option><option value="deep70">Dense · λ 0.70</option><option value="deep95">Dense · λ 0.95</option><option value="sym">Dense · symmetry</option><option value="pairs">2 cells · 100k</option><option value="score">2 cells · 30k</option><option value="snake">Snake · self-play</option><option value="classic">Original MLP</option></select></label>
+<p id="loading" class="instructions" role="status" hidden></p>
 <div class="network">
 <canvas id="net" width="600" height="284" aria-label="Neural network showing activations for the suggested move"></canvas>
 <div class="row" id="legend"></div>
@@ -85,5 +86,5 @@
 </div>
 </section>
 </main>
-<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="report.js"></script><script src="app.js"></script>
+<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="longWeights.js"></script><script src="six.js"></script><script src="sixBundle.js"></script><script src="report.js"></script><script src="app.js"></script>
 </body></html>

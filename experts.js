@@ -6,10 +6,12 @@
   const models={
     relay:['Switch at 8,192','Both six-cell players · up to 371 MB on first load.'],
     expert:['Specialist from opening','Points specialist · up to 206 MB on first load.'],
-    compact:['Compact · 4.81 MB','GPU-trained five-cell table with selected six-cell patterns.'],
+    compact:['Compact · 4.83 MB','GPU-trained five-cell table with selected six-cell patterns.'],
     gpu:['Neural + table · 3.84 MB','128 units · half-strength five-cell table · epoch 8.'],
     neural:['Neural only · 149 kB','128 units · epoch 4.']
   };
+  // Empty cells after a slide that trigger lookahead. Compact was tested at five.
+  const holes=()=>$('model').value==='compact'?5:3;
   let mode,worker,loaded,tape,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
@@ -129,9 +131,9 @@
     const name=$('model').value;
     $('search').disabled=$('policy').value==='0';
     const search=$('search').checked && !$('search').disabled;
-    $('size').textContent=models[name][1]+(search?' With three or fewer holes after a possible slide, the AI checks each spawn and the best reply.':'');
+    $('size').textContent=models[name][1]+(search?' With '+(holes()===5?'five':'three')+' or fewer holes after a possible slide, the AI checks each spawn and the best reply.':'');
     const seed=+$('seed').value;
-    const showcase=(name==='compact' && seed===4120000124 && search) ||
+    const showcase=(name==='compact' && seed===4110000164 && search) ||
       (name==='relay' && seed===4010000979 && !search);
     $('featured').textContent=showcase && $('policy').value==='3'?
       'Selected 65,536 run. Try Turbo to see the finish, or choose Random for a fresh game.':'';
@@ -162,7 +164,7 @@
     pending=true;
     $('start').disabled=true;
     controls();
-    const limit=$('search').checked && !$('search').disabled?3:0;
+    const limit=$('search').checked && !$('search').disabled?holes():0;
     worker.postMessage({start:true,player:key,seed:+$('seed').value,policy:+$('policy').value,limit});
   }
   function tab(key){
@@ -177,7 +179,7 @@
     $('help').textContent=replay()?'Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.':
       'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
-    $('seed').value=key==='gpu'?4120000124:4010000979;
+    $('seed').value=key==='gpu'?4110000164:4010000979;
     $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['relay','expert']).map(id=>new Option(models[id][0],id)));
     setup();
     if(key==='gpu') start();

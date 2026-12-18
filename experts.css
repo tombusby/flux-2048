@@ -14,6 +14,9 @@ nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentCol
 #caption{min-height:40px;font-size:14px;color:#55566e;font-variant-numeric:tabular-nums}
 #peak{font-weight:650;color:var(--accent)}
 #event{margin:0;min-height:0}
+#searchBox[hidden]{display:none}
+#searchBox:has(input:disabled){opacity:.6}
+#notice{overflow-wrap:anywhere}
 #seek{margin:18px 0 0;width:100%}
 #speed{width:auto;padding:10px;cursor:pointer;font-weight:600;font-size:14px}
 #roles{background:#24243e;color:#b8b8cd;border-radius:14px;padding:8px;gap:6px;margin:18px 0 10px}

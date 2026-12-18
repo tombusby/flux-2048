@@ -11,6 +11,7 @@ const FluxStudent=(()=>{
   const patterns=[[0,1,2,3,4],[4,5,6,7,1],[0,1,4,5,2],[1,2,5,6,0],
                   [5,6,9,10,1],[0,1,2,4,5],[0,1,2,6,3],[0,1,5,9,13]];
   const offsets=Uint8Array.from(patterns.flatMap(p=>views.flatMap(v=>p.map(i=>v[i]))));
+  const sixth=Uint8Array.from([5,2,8,3,2,6,10,4].flatMap(p=>views.map(v=>v[p])));
   function unpack(bytes){
     const count=8*14**4;
     const stride=bytes.length/count;
@@ -41,6 +42,31 @@ const FluxStudent=(()=>{
       return sum;
     };
   }
+  // The GPU fits the five-cell weights with these signed residuals fixed.
+  // Store one byte per address in memory and compress the zero runs on disk.
+  function compact(bytes){
+    const length=8*14**4*12;
+    if(bytes.length!==length+8*14**6+6 || bytes[0]!==70 || bytes[1]!==76 ||
+       bytes[2]!==88 || bytes[3]!==83 || bytes[4]!==1 || bytes[5]<1 || bytes[5]>16)
+      throw Error('Invalid compact model');
+    const scale=bytes[5],ranks=new Uint8Array(16);
+    const w=unpack(bytes.subarray(6,6+length)),codes=bytes.subarray(6+length);
+    const delta=Float32Array.from({length:256},(_,i)=>{
+      const q=i<<24>>24;
+      return q===-128?0:Math.sign(q)*8*(2**(Math.abs(q)/scale)-1);
+    });
+    return function value(b){
+      for(let i=0;i<16;i++) ranks[i]=Math.min(b[i],13);
+      let sum=0;
+      for(let i=0,k=0;i<64;i++,k+=5){
+        let key=i>>3;
+        for(let j=3;j>=0;j--) key=key*14+ranks[offsets[k+j]];
+        key=14*key+ranks[offsets[k+4]];
+        sum+=w[key]+delta[codes[14*key+ranks[sixth[i]]]];
+      }
+      return sum;
+    };
+  }
   function network(bytes){
     const h=bytes.length/(290*4);
     if(!Number.isInteger(h) || h<1 || h>512) throw Error('Invalid network width');
@@ -62,6 +88,6 @@ const FluxStudent=(()=>{
       return 100*sum;
     };
   }
-  return {table,network,unpack};
+  return {table,network,unpack,compact};
 })();
 if(typeof module!=='undefined') module.exports=FluxStudent;

@@ -40,7 +40,13 @@ async function specialist(){
   return Six.fromSparse(wideWeights,arrays.masks,arrays.values,manifest.games).value;
 }
 async function load(key){
-  if(key==='gpu' || key==='neural'){
+  if(key==='compact'){
+    progress('Loading compact student…');
+    importScripts('portable.js');
+    const bytes=await get('student-compact.bin');
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    expert=FluxStudent.compact(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }else if(key==='gpu' || key==='neural'){
     progress('Loading GPU student…');
     importScripts('portable.js');
     const bytes=async name=>new Uint8Array(await get(name));
@@ -66,7 +72,7 @@ self.onmessage=async({data})=>{
   try{
     if(data.start){
       if(!player) await load(data.player);
-      game=Summit.game(data.seed,player==='relay'?13:0,data.policy,expert,general);
+      game=Summit.game(data.seed,player==='relay'?13:0,data.policy,expert,general,data.limit);
     }else if(data.undo) game.undo();
     else {
       const end=performance.now()+30;

@@ -42,7 +42,39 @@ const Summit=(()=>{
     }
     return board;
   }
-  function game(seed,threshold,policy,expert,general){
+  // Average the best next slide over all playable draws, with 90/10 odds.
+  // Only a single empty cell can have a fatal draw. Recovery can replace it.
+  function look(board,value){
+    const peak=Math.max(...board);
+    if(peak>=17) return 0;
+    let sum=0,weight=0;
+    const state={board,bonus:false,score:0,charge:0,moves:0};
+    for(let i=0;i<16;i++) if(!board[i]){
+      for(let rank=1;rank<=2;rank++){
+        board[i]=rank;
+        let best=-Infinity;
+        for(let d=0;d<4;d++){
+          const next=F.slide(state,d);
+          if(next) best=Math.max(best,next.score+value(transfer(next.board,peak)));
+        }
+        if(Number.isFinite(best)){
+          const p=rank===1?9:1;
+          sum+=best*p;
+          weight+=p;
+        }
+      }
+      board[i]=0;
+    }
+    return weight?sum/weight:-1e12;
+  }
+  function rank(state,value,peak,limit){
+    if(!limit) return S.rank(state,b=>value(transfer(b,peak)));
+    const ranked=S.rank(state,()=>0),legal=ranked.filter(Boolean);
+    const search=legal.length>1 && legal.some(r=>r.board.filter(x=>!x).length<=limit);
+    for(const move of legal) move.value+=search?look(move.board,value):value(transfer(move.board,peak));
+    return ranked;
+  }
+  function game(seed,threshold,policy,expert,general,limit=0){
     const draw=random(seed);
     let s=F.start(draw,false),undos=0,last=-100,previous=null;
     function frame(){
@@ -66,7 +98,7 @@ const Summit=(()=>{
         if(!next) return false;
       }else{
         const value=peak>=threshold?expert:general;
-        const ranked=S.rank(s,b=>value(transfer(b,peak))),choice=F.choose(ranked);
+        const ranked=rank(s,value,peak,policy?limit:0),choice=F.choose(ranked);
         if(!choice) return false;
         direction=choice.d;
         next=policy?S.recover(s,direction,draw,ranked,s.moves+undos,last,policy===7):F.advance(s,direction,draw);
@@ -118,6 +150,6 @@ const Summit=(()=>{
     }
     return {length,first,seek};
   }
-  return {game,tape,transfer,random};
+  return {game,tape,transfer,random,rank};
 })();
 if(typeof module!=='undefined') module.exports=Summit;

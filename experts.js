@@ -6,8 +6,9 @@
   const models={
     relay:['Switch at 8,192','Both six-cell players · up to 371 MB on first load.'],
     expert:['Specialist from opening','Points specialist · up to 206 MB on first load.'],
-    gpu:['GPU student + 5-cell table','128 units · epoch 8 · 3.84 MB of weights.'],
-    neural:['GPU student alone','128 units · epoch 4 · 149 kB of weights.']
+    compact:['Compact · 4.81 MB','GPU-trained five-cell table with selected six-cell patterns.'],
+    gpu:['Neural + table · 3.84 MB','128 units · half-strength five-cell table · epoch 8.'],
+    neural:['Neural only · 149 kB','128 units · epoch 4.']
   };
   let mode,worker,loaded,tape,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
@@ -28,13 +29,13 @@
     for(const key of ['score','attempts','undos']) $(key).textContent=num(s[key]);
     $('peak').textContent='Peak '+num(2**peak);
     $('event').textContent=s.over?'Game over':s.moves?'Move '+num(s.moves)+' · '+Flux.directions[s.direction]+
-      (s.retries?' · '+s.retries+' retried':''):'Opening board';
+      (s.retries?' · '+s.retries+(s.retries===1?' retry':' retries')+' → '+(2**s.board[s.added]):''):'Opening board';
     $('first').hidden=$('roles').querySelector('b').hidden=!relay();
     $('first').classList.toggle('active',!late);
     $('second').textContent=mode==='gpu'?'GPU student':'Specialist';
     $('second').classList.toggle('active',!relay() || late);
     $('handoff').textContent=relay()?(late?'The specialist took over at 8,192.':'The generalist plays until 8,192.'):
-      mode==='gpu'?'Distilled from the specialist. Training in progress.':'The specialist plays from the opening.';
+      mode==='gpu'?'Distilled from the specialist. Plays on your device.':'The specialist plays from the opening.';
     if(replay()) $('seek').value=s.moves;
     if(s.over) running=false;
     controls();
@@ -117,9 +118,23 @@
   }
   function setup(){
     reset();
-    $('size').textContent=models[$('model').value][1];
+    const name=$('model').value;
+    $('searchBox').hidden=name==='gpu' || name==='neural';
+    $('search').checked=name==='compact';
+    settings();
     $('start').disabled=false;
     $('start').textContent=mode==='gpu'?'Run student':'Load & play';
+  }
+  function settings(){
+    const name=$('model').value;
+    $('search').disabled=$('policy').value==='0';
+    const search=$('search').checked && !$('search').disabled;
+    $('size').textContent=models[name][1]+(search?' With three or fewer holes after a possible slide, the AI checks each spawn and the best reply.':'');
+    const seed=+$('seed').value;
+    const showcase=(name==='compact' && seed===4120000124 && search) ||
+      (name==='relay' && seed===4010000979 && !search);
+    $('featured').textContent=showcase && $('policy').value==='3'?
+      'Selected 65,536 run. Try Turbo to see the finish, or choose Random for a fresh game.':'';
   }
   function start(){
     if(!$('seed').reportValidity()) return;
@@ -147,7 +162,8 @@
     pending=true;
     $('start').disabled=true;
     controls();
-    worker.postMessage({start:true,player:key,seed:+$('seed').value,policy:+$('policy').value});
+    const limit=$('search').checked && !$('search').disabled?3:0;
+    worker.postMessage({start:true,player:key,seed:+$('seed').value,policy:+$('policy').value,limit});
   }
   function tab(key){
     if(mode===key) return;
@@ -157,16 +173,18 @@
     $('recorded').hidden=$('seek').hidden=!replay();
     $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
     $('back').textContent=replay()?'Back':'Undo';
-    $('speed').value=replay()?5:100;
+    $('speed').value=replay()?5:key==='gpu'?500:100;
     $('help').textContent=replay()?'Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.':
-      'Play or pause with Space. Use arrow keys or swipe to take over. Undo also works after game over. Changes to seed and recovery apply on restart.';
+      'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
-    $('model').replaceChildren(...(key==='gpu'?['gpu','neural']:['relay','expert']).map(id=>new Option(models[id][0],id)));
+    $('seed').value=key==='gpu'?4120000124:4010000979;
+    $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['relay','expert']).map(id=>new Option(models[id][0],id)));
     setup();
     if(key==='gpu') start();
   }
   $('seed').required=true;
-  $('shuffle').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0];};
+  $('seed').oninput=settings;
+  $('shuffle').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0];settings();};
   $('play').onclick=play;
   $('back').onclick=()=>{pause();step(-1);};
   $('step').onclick=()=>{pause();step();};
@@ -174,6 +192,7 @@
   $('speed').onchange=()=>{deadline=performance.now();};
   $('start').onclick=start;
   $('model').onchange=setup;
+  $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
   const route=()=>tab(['live','gpu'].includes(location.hash.slice(1))?location.hash.slice(1):'watch');
   for(const key of ['watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key;};

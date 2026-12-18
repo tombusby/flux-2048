@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux · Expert players</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="experts.css">
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Experts</span></h1>
+  <a href="index.html">← Classic game</a>
+</header>
+<nav aria-label="Player mode">
+  <button id="watch">Replay</button>
+  <button id="live">Live experts</button>
+  <button id="gpu">GPU student</button>
+</nav>
+<div class="layout">
+<section aria-label="Game">
+  <div class="stats">
+    <div><small>Score</small><strong id="score">0</strong></div>
+    <div><small>Attempts</small><strong id="attempts">0</strong></div>
+    <div><small>Undos</small><strong id="undos">0</strong></div>
+  </div>
+  <div class="frame"><div id="board" aria-label="Game board"></div></div>
+  <div class="row" id="caption"><span id="event"></span><span id="peak"></span></div>
+  <div class="actions">
+    <button id="back" title="Previous move">Back</button>
+    <button id="play">Play</button>
+    <button id="step">Step →</button>
+    <select id="speed" aria-label="Slides per second">
+      <option value="1">1 / s</option><option value="5" selected>5 / s</option>
+      <option value="25">25 / s</option><option value="100">100 / s</option>
+      <option value="500">500 / s</option><option value="5000">Turbo</option>
+    </select>
+  </div>
+  <input id="seek" type="range" min="0" max="1" value="0" aria-label="Replay position">
+</section>
+<aside>
+  <div class="panel">
+    <div class="row"><h2 id="heading">Expert replay</h2><small id="status">Paused</small></div>
+    <div id="roles" class="row"><span id="first">Generalist</span><b>→</b><span id="second">Specialist</span></div>
+    <p id="handoff"></p>
+    <div id="recorded">
+      <label>Recorded game<select id="record">
+        <option value="relay">Switch at 8,192 · 1,457,816 pts</option>
+        <option value="expert">Specialist · 1,047,188 pts</option>
+        <option value="random">90/10 retries · 1,256,580 pts</option>
+      </select></label>
+      <p id="provenance"></p>
+      <div id="jumps" aria-label="Replay highlights"></div>
+    </div>
+    <div id="interactive" hidden>
+      <label>Player<select id="model"></select></label>
+      <label>AI recovery<select id="policy">
+        <option value="3">Assisted · try the other rank</option>
+        <option value="7">Random · redraw at 90/10</option>
+        <option value="0">Off</option>
+      </select></label>
+      <label>Game seed<span class="seed"><input type="number" id="seed" min="0" max="4294967295" step="1" value="4010000979"><button id="shuffle">Random</button></span></label>
+      <button id="start">Start game</button>
+      <p id="size"></p>
+    </div>
+    <p id="notice" role="status"></p>
+  </div>
+  <p id="help"></p>
+</aside>
+</div>
+<footer>Raw score counts accepted merges. Attempts count every slide, including those undone.</footer>
+</main>
+<script src="board.js"></script><script src="engine.js"></script>
+<script src="scoreWeights.js"></script><script src="undoWeights.js"></script><script src="score.js"></script>
+<script src="pilot.js"></script><script src="experts.js"></script>
+</body>
+</html>

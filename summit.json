@@ -1,0 +1,160 @@
+{
+  "width": 6,
+  "games": 45434,
+  "entries": 49172865,
+  "parts": [
+    {
+      "key": "masks",
+      "offset": 0,
+      "count": 3145728,
+      "name": "summit-fbac6848fd4c65e2.bin",
+      "sha": "fbac6848fd4c65e29f0dd6f4523e175bdc050c889c660e299b42ea24d85c21b3",
+      "bytes": 3245655
+    },
+    {
+      "key": "masks",
+      "offset": 3145728,
+      "count": 3145728,
+      "name": "summit-6bd7d5a8694ef8a6.bin",
+      "sha": "6bd7d5a8694ef8a6c390cd6ccfcf17f53d31e5ede7609ee0261fb2f935811337",
+      "bytes": 3351201
+    },
+    {
+      "key": "masks",
+      "offset": 6291456,
+      "count": 2211600,
+      "name": "summit-294e1e181fc9f730.bin",
+      "sha": "294e1e181fc9f73036aa87af57562c3700b44ce05f0a8971874f8f5fa59a6365",
+      "bytes": 2163089
+    },
+    {
+      "key": "values",
+      "offset": 0,
+      "count": 3145728,
+      "name": "summit-c2d7a433f18301e1.bin",
+      "sha": "c2d7a433f18301e10b7e3751cf3264bb33ed97cb01a13eacc02eac42b39f1092",
+      "bytes": 10883826
+    },
+    {
+      "key": "values",
+      "offset": 3145728,
+      "count": 3145728,
+      "name": "summit-4aba651572f2d4f9.bin",
+      "sha": "4aba651572f2d4f987ce90bd12a32ba82f042d28fd9f30ca25d75fe9d443f0ca",
+      "bytes": 10863847
+    },
+    {
+      "key": "values",
+      "offset": 6291456,
+      "count": 3145728,
+      "name": "summit-e8a78bb298cbb5dd.bin",
+      "sha": "e8a78bb298cbb5ddafeb4f3c2f726c6cae22583a35df754b2dfff12f2623f1a9",
+      "bytes": 10841881
+    },
+    {
+      "key": "values",
+      "offset": 9437184,
+      "count": 3145728,
+      "name": "summit-2882a17f21013ecf.bin",
+      "sha": "2882a17f21013ecf9d4f72e422c54be99f217726c63240898e2dc6c56af21c33",
+      "bytes": 10875542
+    },
+    {
+      "key": "values",
+      "offset": 12582912,
+      "count": 3145728,
+      "name": "summit-0f7456df1744b428.bin",
+      "sha": "0f7456df1744b42896d4dc3c7126c105d1a52ec074080887f7930d2a8bf67d62",
+      "bytes": 10864166
+    },
+    {
+      "key": "values",
+      "offset": 15728640,
+      "count": 3145728,
+      "name": "summit-9a702cec2eb1d926.bin",
+      "sha": "9a702cec2eb1d926803a2189f6d7612875460ddcd08941d8bab40e229423fab6",
+      "bytes": 10858155
+    },
+    {
+      "key": "values",
+      "offset": 18874368,
+      "count": 3145728,
+      "name": "summit-b806f9eaa20ae3d3.bin",
+      "sha": "b806f9eaa20ae3d352f3f9f5ad6cbba977134ae86333f0bdd5432998ec3e1a1c",
+      "bytes": 10880827
+    },
+    {
+      "key": "values",
+      "offset": 22020096,
+      "count": 3145728,
+      "name": "summit-2ecc147959b99cc4.bin",
+      "sha": "2ecc147959b99cc42ee1c9284bde0647f3feaa2002a5ce31dc3b5a85ee2eb593",
+      "bytes": 10887789
+    },
+    {
+      "key": "values",
+      "offset": 25165824,
+      "count": 3145728,
+      "name": "summit-6c1ee1436525e5ad.bin",
+      "sha": "6c1ee1436525e5ad4c477468b2a2cf68f5d9ead631a8610d96e4de984ecf850e",
+      "bytes": 10862430
+    },
+    {
+      "key": "values",
+      "offset": 28311552,
+      "count": 3145728,
+      "name": "summit-a642e243c79a110c.bin",
+      "sha": "a642e243c79a110cc8e923bf5f1959a46c88e1680aa6ba64143ec51f089a3202",
+      "bytes": 10874475
+    },
+    {
+      "key": "values",
+      "offset": 31457280,
+      "count": 3145728,
+      "name": "summit-380390c11240da7a.bin",
+      "sha": "380390c11240da7abf38040fe1a6a0dcfec89b7d16e606825190b0466dde9c7a",
+      "bytes": 10895836
+    },
+    {
+      "key": "values",
+      "offset": 34603008,
+      "count": 3145728,
+      "name": "summit-f8b6869ace695d88.bin",
+      "sha": "f8b6869ace695d887dcc8ea92230855a0355dd5a9e90ee9e202f16bdbc14d279",
+      "bytes": 10824236
+    },
+    {
+      "key": "values",
+      "offset": 37748736,
+      "count": 3145728,
+      "name": "summit-d3ca52a5abc93800.bin",
+      "sha": "d3ca52a5abc938009448d7862027e7e2b1fdc72e10ec4f2253e55db9bc3e0fd0",
+      "bytes": 10822397
+    },
+    {
+      "key": "values",
+      "offset": 40894464,
+      "count": 3145728,
+      "name": "summit-7e9acaef4564acf3.bin",
+      "sha": "7e9acaef4564acf36b058653a225ba9456535c7745a03f1700b9444962cf16fd",
+      "bytes": 10872455
+    },
+    {
+      "key": "values",
+      "offset": 44040192,
+      "count": 3145728,
+      "name": "summit-f988e93f7ec646ab.bin",
+      "sha": "f988e93f7ec646ab5ee75ad8f0a898a3141a7d369fc5e04fbab780883127c6e7",
+      "bytes": 10877206
+    },
+    {
+      "key": "values",
+      "offset": 47185920,
+      "count": 1986945,
+      "name": "summit-8d115acf97ea8c6e.bin",
+      "sha": "8d115acf97ea8c6e257d816c6b73cce3f8abaceb5a2df0caa092d46dbb601241",
+      "bytes": 6857919
+    }
+  ],
+  "bytes": 178602932
+}

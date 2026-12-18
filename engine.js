@@ -15,7 +15,7 @@ const Flux = (() => {
     const empty = [];
     board.forEach((v,i) => { if (!v) empty.push(i); });
     if (!empty.length) return;
-    const i = empty[Math.floor(random()*empty.length)];
+    const i = empty[random.index ? random.index(empty.length) : Math.floor(random()*empty.length)];
     board[i] = random() < .9 ? 1 : 2;
     return i;
   }

@@ -24,7 +24,7 @@ const Six=(()=>{
     if(width!==5 && width!==6) throw Error('Unexpected width');
     const size=8*18**width;
     const blocks=Math.ceil(size/32);
-    const masks=new Uint32Array(blocks),start=new Uint32Array(blocks);
+    const masks=new Uint32Array(blocks);
     const n=packed?data.getUint32(8,true):(bytes.length-8)/8;
     if(!Number.isInteger(n) || n>size) throw Error('Invalid entry count');
     const values=new Float32Array(n);
@@ -49,8 +49,16 @@ const Six=(()=>{
       if(!Number.isFinite(values[i])) throw Error('Nonfinite weight');
     }
     if(at!==bytes.length) throw Error('Trailing checkpoint data');
+    return fromSparse(base,masks,values,data.getUint32(4,true),width);
+  }
+  // Precomputed occupancy masks can be streamed independently of values.
+  function fromSparse(base,masks,values,games,width=6){
+    const blocks=Math.ceil(8*18**width/32),n=values.length;
+    if(base.length!==stride*8 || masks.length!==blocks) throw Error('Wrong table size');
+    const start=new Uint32Array(blocks);
     let pos=0;
     for(let i=0;i<blocks;i++){start[i]=pos;pos+=count(masks[i]);}
+    if(pos!==n) throw Error('Correction count mismatch');
     function correction(key){
       const block=key>>>5,mask=masks[block],bit=1<<(key&31);
       if(!(mask&bit)) return 0;
@@ -66,9 +74,9 @@ const Six=(()=>{
       }
       return sum;
     }
-    return {value,correction,width,entries:n,games:data.getUint32(4,true)};
+    return {value,correction,width,entries:n,games};
   }
-  async function load(base,spec){
+  async function load(base,spec,progress=()=>{}){
     const packed=new Uint8Array(spec.bytes);
     let at=0;
     globalThis.fluxSixChunk=encoded=>{
@@ -77,6 +85,11 @@ const Six=(()=>{
     };
     try{
       for(let i=0;i<spec.parts;i++){
+        if(typeof document==='undefined'){
+          importScripts('sixPart'+i+'.js');
+          progress(i+1,spec.parts);
+          continue;
+        }
         await new Promise((resolve,reject)=>{
           const script=document.createElement('script');
           script.onload=()=>{script.remove();resolve();};
@@ -93,6 +106,6 @@ const Six=(()=>{
       delete globalThis.fluxSixChunk;
     }
   }
-  return {create,count,load};
+  return {create,count,load,fromSparse};
 })();
 if(typeof module!=='undefined') module.exports=Six;

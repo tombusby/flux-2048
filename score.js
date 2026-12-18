@@ -74,7 +74,7 @@ const ScoreOnly=(()=>{
   }
   // Match six/night/train.cpp policy 3. A fatal spawn has only one
   // possible cell, so each legal direction has at most two fatal draws.
-  function recover(state,d,random,ranked,attempts,last){
+  function recover(state,d,random,ranked,attempts,last,redraw=false){
     let next=F.advance(state,d,random);
     if(!next || next.skip) return next;
     let retries=0;
@@ -86,15 +86,27 @@ const ScoreOnly=(()=>{
     if(dead()){
       const others=ranked.filter(r=>r && r.d!==d).sort((a,b)=>b.value-a.value);
       for(;;){
-        next.board[next.added]=3-next.board[next.added];
-        retries++;
+        if(redraw){
+          const other=next.board.slice();
+          other[next.added]=3-other[next.added];
+          // Both ranks losing means this slide can't be rescued. Even when
+          // a 4 is required, the chance of 256 misses is below 2e-12.
+          if(merge(other)) for(let k=0;k<256 && dead();k++){
+            next=F.advance(state,d,random);
+            retries++;
+          }
+        }else{
+          next.board[next.added]=3-next.board[next.added];
+          retries++;
+        }
         if(!dead() || !others.length) break;
-        next=F.advance(state,others.shift().d,random);
+        d=others.shift().d;
+        next=F.advance(state,d,random);
         retries++;
         if(!dead()) break;
       }
     }
-    return {...next,retries};
+    return {...next,retries,direction:d};
   }
   return {value:pairValue,rank,retry,recover,adjusted,transfer,risk,worthRetry,undoCost:outcomes.cost};
 })();

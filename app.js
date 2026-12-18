@@ -8,6 +8,14 @@ const dense={sym:Deep.create(symWeights),deep70:Deep.create(deep70Weights),deep9
 if(typeof longWeights!=='undefined') dense.long=Deep.create(longWeights);
 const wideValue=typeof wideWeights==='undefined'?null:Wide.create(wideWeights);
 let sixValue=null;
+let ranked=[],lastRetry=-100,bursts=0,sixBest=0;
+try { sixBest=Number(localStorage.fluxSixBest)||0; } catch {}
+function sixMode(){return $('player').value==='six';}
+function recordRetry(attempt){
+  if(attempt-lastRetry<=8) bursts++;
+  lastRetry=attempt;
+  undos++;
+}
 let activePlayer=$('player').value;
 function denseMode(){return Object.hasOwn(dense,$('player').value);}
 function quadMode(){return ['six','wide','quad','extended'].includes($('player').value);}
@@ -78,6 +86,7 @@ function evaluate() {
     if(useTransfer(state)) $('experiment').textContent+=' Using 8,192 patterns for 16,384 when a lower rank is absent.';
   }
   const ranks=scoreMode()?scoreRanks(state):snakeMode()?Snake.rank(state,$('search').checked?3:1):Flux.rank(state,model,$('search').checked?2:1);
+  ranked=ranks;
   choice=Flux.choose(ranks);
   $('suggest').textContent=choice?'Try '+Flux.directions[choice.d].toLowerCase():'No moves';
   $('ratings').innerHTML=ranks.map((r,d)=>{
@@ -91,7 +100,9 @@ function controls() {
   $('retry').disabled=replaying;
   $('search').disabled=replaying || pairMode();
   $('steer').disabled=replaying;
-  $('retryInfo').textContent=$('retry').checked?
+  $('retryInfo').textContent=sixMode()?
+    'AI undo can redraw before a likely loss and try remaining moves after game over. Every attempt counts.':
+    $('retry').checked?
     'Redraws at most once per move when the predicted gain covers the cost.':
     'Off by default. Manual undo pauses play. Press Z to undo.';
   $('status').textContent=timer?'Playing':overlay?'Paused':'Idle';
@@ -106,10 +117,12 @@ function stop() {
 }
 function render() {
   paintBoard($('board'),state);
-  const score=ScoreOnly.adjusted(state.score,undos);
+  const attempts=state.moves+undos;
+  const score=sixMode()?Math.max(0,state.score-attempts-100*bursts):ScoreOnly.adjusted(state.score,undos);
   $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undo'+(undos===1?'':'s')+' · First free, then −'+ScoreOnly.undoCost.toLocaleString()+' each';
   $('score').textContent=score.toLocaleString();
-  $('moves').textContent=state.moves.toLocaleString();
+  if(sixMode()) $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undos · −1 per attempt and −100 per repeat within 8 attempts ('+bursts+')';
+  $('moves').textContent=(sixMode()?attempts:state.moves).toLocaleString();
   $('meter').innerHTML=Array.from({length:8},(_,i)=>'<span class="'+(i<state.charge?'full':'')+'"></span>').join('');
   $('hint').textContent=!state.bonus?'A new tile appears after every move.':state.skip?'Bonus! No tile spawned.':'Every 8th merge skips a tile spawn.';
   evaluate();
@@ -119,10 +132,15 @@ function render() {
   $('record').textContent='Longest this game '+longest+'  ·  Peak tile '+(2**Math.max(...state.board)).toLocaleString();
   overlay=length===16 && Math.max(...state.board)===17?'Full snake!':!choice?'Game over':!snakeMode() && !continued && state.board.some(v=>v>=11)?'2048 reached!':null;
   if(!choice || overlay==='Full snake!'){
-    best=Math.max(best,score);
-    try {localStorage.fluxLinearBest=best;} catch {}
+    if(sixMode()){
+      sixBest=Math.max(sixBest,score);
+      try {localStorage.fluxSixBest=sixBest;} catch {}
+    }else{
+      best=Math.max(best,score);
+      try {localStorage.fluxLinearBest=best;} catch {}
+    }
   }
-  $('best').textContent=best.toLocaleString();
+  $('best').textContent=(sixMode()?sixBest:best).toLocaleString();
   $('end').hidden=!overlay;
   if(overlay) {
     stop();
@@ -133,6 +151,8 @@ function render() {
 }
 function reset() {
   stop();
+  lastRetry=-100;
+  bursts=0;
   previous=null;
   undos=0;
   longest=0;
@@ -146,7 +166,7 @@ function undo(){
   if(!previous) return;
   stop();
   ({state,continued,longest}=previous);
-  undos++;
+  recordRetry(state.moves+undos+1);
   previous=null;
   replaying=false;
   render();
@@ -155,10 +175,12 @@ function move(d,ai=false) {
   if(overlay) return;
   if(replaying && d!==choice.d) replaying=false;
   const retry=ai && scoreMode() && !replaying && $('retry').checked;
-  const next=retry?ScoreOnly.retry(state,d,random,undos):Flux.advance(state,d,random);
+  const next=retry && sixMode()?ScoreOnly.recover(state,d,random,ranked,state.moves+undos,lastRetry):
+    retry?ScoreOnly.retry(state,d,random,undos):Flux.advance(state,d,random);
   if(next) {
     previous={state,continued,longest};
-    if(next.retried) undos++;
+    const retries=next.retries || Number(!!next.retried);
+    for(let i=0;i<retries;i++) recordRetry(next.moves+undos);
     state=next;
     if(replaying && state.moves===replayEnd){stop();replaying=false;}
     render();
@@ -233,7 +255,7 @@ function configurePlayer(){
   $('retryPanel').hidden=!scoreMode();
   $('guidance').hidden=!quadMode();
   $('steer').checked=false;
-  $('retry').checked=false;
+  $('retry').checked=sixMode();
   $('search').disabled=pairMode();
   $('bonus').disabled=scoreMode();
   $('experiment').hidden=!scoreMode();
@@ -285,6 +307,8 @@ $('replay').onclick=()=>{
   $('retry').checked=$('steer').checked=$('search').checked=false;
   continued=false;
   random=Flux.rng(clip.seed);
+  lastRetry=-100;
+  bursts=0;
   state=Flux.start(random,false);
   previous=null;
   undos=0;

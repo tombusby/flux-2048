@@ -72,6 +72,30 @@ const ScoreOnly=(()=>{
     if(!worthRetry(group,undos)) return first;
     return {...F.advance(state,d,random),retried:true,risk:group};
   }
-  return {value:pairValue,rank,retry,adjusted,transfer,risk,worthRetry,undoCost:outcomes.cost};
+  // Match six/night/train.cpp policy 3. A fatal spawn has only one
+  // possible cell, so each legal direction has at most two fatal draws.
+  function recover(state,d,random,ranked,attempts,last){
+    let next=F.advance(state,d,random);
+    if(!next || next.skip) return next;
+    let retries=0;
+    if(next.board.includes(0) && attempts+1-last>8 && risk(next)>=0){
+      next=F.advance(state,d,random);
+      retries++;
+    }
+    const dead=()=>!next.board.includes(0) && !merge(next.board);
+    if(dead()){
+      const others=ranked.filter(r=>r && r.d!==d).sort((a,b)=>b.value-a.value);
+      for(;;){
+        next.board[next.added]=3-next.board[next.added];
+        retries++;
+        if(!dead() || !others.length) break;
+        next=F.advance(state,others.shift().d,random);
+        retries++;
+        if(!dead()) break;
+      }
+    }
+    return {...next,retries};
+  }
+  return {value:pairValue,rank,retry,recover,adjusted,transfer,risk,worthRetry,undoCost:outcomes.cost};
 })();
 if(typeof module!=='undefined') module.exports=ScoreOnly;

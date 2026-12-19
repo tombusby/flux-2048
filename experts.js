@@ -136,7 +136,9 @@
     const showcase=(name==='compact' && seed===4294900473 && search) ||
       (name==='relay' && seed===4010000979 && !search);
     $('featured').textContent=showcase && $('policy').value==='3'?
-      'Selected 65,536 run. Try Turbo to see the finish, or choose Random for a fresh game.':'';
+      'Selected 65,536 run. Try Turbo to see the finish, or choose Random for a fresh game.':
+      name==='compact' && $('policy').value==='0'?
+      'This player was trained with recovery on and usually loses early without it.':'';
   }
   function start(){
     if(!$('seed').reportValidity()) return;

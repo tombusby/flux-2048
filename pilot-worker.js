@@ -72,7 +72,7 @@ self.onmessage=async({data})=>{
   try{
     if(data.start){
       if(!player) await load(data.player);
-      game=Summit.game(data.seed,player==='relay'?13:0,data.policy,expert,general,data.limit);
+      game=Summit.game(data.seed,player==='relay'?13:0,data.policy,expert,general,data.limit,data.mix);
     }else if(data.undo) game.undo();
     else {
       const end=performance.now()+30;

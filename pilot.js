@@ -67,14 +67,19 @@ const Summit=(()=>{
     }
     return weight?sum/weight:-1e12;
   }
-  function rank(state,value,peak,limit){
+  function rank(state,value,peak,limit,mix=1){
     if(!limit) return S.rank(state,b=>value(transfer(b,peak)));
     const ranked=S.rank(state,()=>0),legal=ranked.filter(Boolean);
     const search=legal.length>1 && legal.some(r=>r.board.filter(x=>!x).length<=limit);
-    for(const move of legal) move.value+=search?look(move.board,value):value(transfer(move.board,peak));
+    for(const move of legal){
+      let estimate=search?look(move.board,value):value(transfer(move.board,peak));
+      if(search && mix!==1) estimate=mix*estimate+(1-mix)*value(transfer(move.board,peak));
+      move.value+=estimate;
+    }
     return ranked;
   }
-  function game(seed,threshold,policy,expert,general,limit=0){
+  function game(seed,threshold,policy,expert,general,limit=0,mix=1){
+    if(!(mix>0 && mix<=1)) throw Error('Search mix must be in (0, 1]');
     const draw=random(seed);
     let s=F.start(draw,false),undos=0,last=-100,previous=null;
     function frame(){
@@ -98,7 +103,7 @@ const Summit=(()=>{
         if(!next) return false;
       }else{
         const value=peak>=threshold?expert:general;
-        const ranked=rank(s,value,peak,policy?limit:0),choice=F.choose(ranked);
+        const ranked=rank(s,value,peak,policy?limit:0,mix),choice=F.choose(ranked);
         if(!choice) return false;
         direction=choice.d;
         next=policy?S.recover(s,direction,draw,ranked,s.moves+undos,last,policy===7):F.advance(s,direction,draw);

@@ -6,7 +6,7 @@
   const models={
     relay:['Switch at 8,192','Both six-cell players · up to 371 MB on first load.'],
     expert:['Specialist from opening','Points specialist · up to 206 MB on first load.'],
-    compact:['Compact · 4.83 MB','GPU-trained five-cell table with selected six-cell patterns.'],
+    compact:['Compact · 4.91 MB','Five-cell table with selected six-cell patterns, improved by its own games.'],
     gpu:['Neural + table · 3.84 MB','128 units · half-strength five-cell table · epoch 8.'],
     neural:['Neural only · 149 kB','128 units · epoch 4.']
   };
@@ -133,7 +133,7 @@
     const search=$('search').checked && !$('search').disabled;
     $('size').textContent=models[name][1]+(search?' With '+(holes()===5?'five':'three')+' or fewer holes after a possible slide, the AI checks each spawn and the best reply.':'');
     const seed=+$('seed').value;
-    const showcase=(name==='compact' && seed===4110000164 && search) ||
+    const showcase=(name==='compact' && seed===4270000085 && search) ||
       (name==='relay' && seed===4010000979 && !search);
     $('featured').textContent=showcase && $('policy').value==='3'?
       'Selected 65,536 run. Try Turbo to see the finish, or choose Random for a fresh game.':'';
@@ -179,7 +179,7 @@
     $('help').textContent=replay()?'Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.':
       'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
-    $('seed').value=key==='gpu'?4110000164:4010000979;
+    $('seed').value=key==='gpu'?4270000085:4010000979;
     $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['relay','expert']).map(id=>new Option(models[id][0],id)));
     setup();
     if(key==='gpu') start();

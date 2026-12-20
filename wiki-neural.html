@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural net players · Flux wiki</title>
+<meta name="description" content="We have trained several real neural nets. So far all of them are much weaker than the tables.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html" aria-current="page">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<h1>Neural net players</h1>
+<p class="lead">We have trained several real neural nets. So far all of them are much weaker than the tables.</p>
+<h2>Dense players</h2>
+<p>The dense players on the <a href="index.html">main page</a> see the whole board at once. They read 16 cells with 18 possible values each, then pass through hidden layers of 128 and 64 units to one estimate. They have 45,313 weights and learned from their own games.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Practice games</th><th scope="col">Average score</th></tr></thead><tbody><tr><th scope="row">Dense λ 0.70</th><td>20,000</td><td>24,821</td></tr><tr><th scope="row">Dense λ 0.95</th><td>20,000</td><td>13,450</td></tr><tr><th scope="row">Dense with symmetry</th><td>10,000</td><td>10,422</td></tr><tr><th scope="row">Four-cell tables, for comparison</th><td>170,000</td><td>55,989</td></tr></tbody></table></div>
+<p>These are 200 games each with no undo or search. The amount of practice differs widely, so this ranks the finished players and not the designs.</p>
+<h2>Copying a table player</h2>
+<p>Nets were also taught to imitate table players. These have one hidden layer and average their answer over all eight views of the board.</p>
+<figure><p class="chartTitle">Share of the teacher’s score kept by imitation</p><p class="chartSub">400 games each, without undo or search</p><div class="scroll"><svg viewBox="0 0 760 148" role="img" aria-label="128 units 52.5%, 256 units 65.7%, 512 units 71.8%"><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a8ca3"/></marker></defs><line x1="110" x2="110" y1="2" y2="120" stroke="#e6e6ef"/><text x="110" y="138" font-size="12" fill="#5c5e76" text-anchor="middle" font-weight="400">0%</text><line x1="250" x2="250" y1="2" y2="120" stroke="#e6e6ef"/><text x="250" y="138" font-size="12" fill="#5c5e76" text-anchor="middle" font-weight="400">25%</text><line x1="390" x2="390" y1="2" y2="120" stroke="#e6e6ef"/><text x="390" y="138" font-size="12" fill="#5c5e76" text-anchor="middle" font-weight="400">50%</text><line x1="530" x2="530" y1="2" y2="120" stroke="#e6e6ef"/><text x="530" y="138" font-size="12" fill="#5c5e76" text-anchor="middle" font-weight="400">75%</text><line x1="670" x2="670" y1="2" y2="120" stroke="#e6e6ef"/><text x="670" y="138" font-size="12" fill="#5c5e76" text-anchor="middle" font-weight="400">100%</text><text x="98" y="24" font-size="13.5" fill="#22223a" text-anchor="end" font-weight="600">128 units</text><g class="mark " tabindex="0" data-value="52.5%" data-tip="128 units. 95% interval 49.1% to 55.9%"><rect x="110" y="2" width="650" height="36" fill="transparent"/><path class="ink" d="M110 10h290q4 0 4 4v10q0 4 -4 4h-290z" fill="#6043e7"/></g><text x="412" y="24" font-size="13" fill="#22223a" text-anchor="start" font-weight="600">52.5%</text><text x="98" y="62" font-size="13.5" fill="#22223a" text-anchor="end" font-weight="600">256 units</text><g class="mark " tabindex="0" data-value="65.7%" data-tip="256 units. 95% interval 61.7% to 69.8%"><rect x="110" y="40" width="650" height="36" fill="transparent"/><path class="ink" d="M110 48h363.92q4 0 4 4v10q0 4 -4 4h-363.92z" fill="#6043e7"/></g><text x="485.92" y="62" font-size="13" fill="#22223a" text-anchor="start" font-weight="600">65.7%</text><text x="98" y="100" font-size="13.5" fill="#22223a" text-anchor="end" font-weight="600">512 units</text><g class="mark " tabindex="0" data-value="71.8%" data-tip="512 units. 95% interval 67.8% to 75.8%"><rect x="110" y="78" width="650" height="36" fill="transparent"/><path class="ink" d="M110 86h398.08q4 0 4 4v10q0 4 -4 4h-398.08z" fill="#6043e7"/></g><text x="520.0799999999999" y="100" font-size="13" fill="#22223a" text-anchor="start" font-weight="600">71.8%</text></svg></div><figcaption>The teacher averaged 141,360 points. Wider nets copied it better, and all fell well short.</figcaption></figure>
+<p>Against a stronger teacher that uses undo, the best 512-unit net kept 52%. Tables did better for their size, so the compact player became a table.</p>
+<h2>Why tables have won so far</h2>
+<p>These are our best explanations, not tested results.</p>
+<ul>
+<li><b>Speed.</b> A table estimate is 128 memory reads. Search needs about 55 estimates a move, so speed turns into strength.</li>
+<li><b>Local fixes.</b> Correcting one pattern leaves the rest alone. In a net, every lesson touches shared weights.</li>
+<li><b>Precision.</b> The two best slides are often within 1,000 points of each other on a board worth several hundred thousand. Small errors can flip the choice.</li>
+</ul>
+<p>None of this rules out a net as a helper for the tables. See <a href="wiki-limits.html">the whole-board experiment</a>.</p>
+<div class="next"><span><a href="wiki-tables.html">← Lookup-table players</a></span><span><a href="wiki-training.html">Training →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

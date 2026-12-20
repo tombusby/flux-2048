@@ -5,7 +5,7 @@
   const recordings={relay:'relay-4010000979',expert:'full-4000000082',random:'full-4000000127'};
   const models={
     relay:['Switch at 8,192','Both six-cell players · up to 394 MB on first load.'],
-    expert:['Specialist from opening','Trained on GPU with a survival bonus · up to 229 MB on first load.'],
+    expert:['Specialist from opening','Trained on GPU with a survival bonus, then settled in small steps · up to 229 MB on first load.'],
     compact:['Compact · 4.94 MB','Five-cell table with selected six-cell patterns, taught by the specialist and improved by its own games.'],
     gpu:['Neural + table · 3.84 MB','128 units · half-strength five-cell table · epoch 8.'],
     neural:['Neural only · 149 kB','128 units · epoch 4.']
@@ -14,7 +14,7 @@
   // estimate. The specialist and compact player were tested at five and half.
   const tuned=()=>['expert','compact'].includes($('model').value);
   const holes=()=>tuned()?5:3,mix=()=>tuned()?.5:1;
-  const featured={expert:1500000600,compact:4294900463};
+  const featured={expert:1500000037,compact:4294900463};
   let mode,worker,loaded,tape,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';

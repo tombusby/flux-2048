@@ -1,6 +1,7 @@
 main{width:min(920px,93%);margin:clamp(12px,3vh,36px) auto}
 header{margin-bottom:18px}
 header a{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+.links{display:flex;gap:18px}
 h1 span{font-weight:400;color:#666682}
 nav{display:flex;gap:8px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#606077;padding:10px 15px}

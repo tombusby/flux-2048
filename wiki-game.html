@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The game and undo · Flux wiki</title>
+<meta name="description" content="The board rules are those of 2048. The scores here also depend on a recovery rule that ordinary 2048 does not have.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html" aria-current="page">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<h1>The game and undo</h1>
+<p class="lead">The board rules are those of 2048. The scores here also depend on a recovery rule that ordinary 2048 does not have.</p>
+<h2>Rules</h2>
+<p>Tiles slide on a 4 × 4 board. Two equal tiles merge into one worth double, and the merged value is added to the score. After each slide a new tile lands on a random empty cell: a 2 nine times in ten, otherwise a 4. The game ends when nothing can move.</p>
+<p>In our tests a game also stops if it reaches 131,072. Only a handful of games ever have.</p>
+<h2>Recovery</h2>
+<p>The strong players may undo. The rule is fixed and simple, and it never reveals a future tile in advance.</p>
+<figure><div class="scroll"><svg viewBox="0 0 804 190" role="img" aria-label="After a slide and a new tile, a stuck board is undone. The other kind of tile is tried, then other slides."><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a8ca3"/></marker></defs><rect x="10" y="62" width="130" height="66" rx="11" fill="#fff" stroke="#d5d6e2" stroke-width="1.5"/><text x="75" y="91" font-size="14" fill="#22223a" text-anchor="middle" font-weight="650">Slide</text><text x="75" y="109" font-size="12.5" fill="#5c5e76" text-anchor="middle" font-weight="400">then a tile lands</text><path d="M140 95L186 95" fill="none" stroke="#8a8ca3" stroke-width="1.6" marker-end="url(#tip)"/><rect x="190" y="62" width="150" height="66" rx="11" fill="#ece8fd" stroke="#6043e7" stroke-width="1.5"/><text x="265" y="91" font-size="14" fill="#22223a" text-anchor="middle" font-weight="650">Stuck?</text><text x="265" y="109" font-size="12.5" fill="#5c5e76" text-anchor="middle" font-weight="400">no legal slide left</text><path d="M340 95C368 95 368 42 396 42" fill="none" stroke="#8a8ca3" stroke-width="1.6" marker-end="url(#tip)"/><rect x="400" y="12" width="180" height="60" rx="11" fill="#dff5f0" stroke="#0f9d86" stroke-width="1.5"/><text x="490" y="38" font-size="14" fill="#22223a" text-anchor="middle" font-weight="650">No</text><text x="490" y="56" font-size="12.5" fill="#5c5e76" text-anchor="middle" font-weight="400">play on</text><path d="M340 95C368 95 368 148 396 148" fill="none" stroke="#8a8ca3" stroke-width="1.6" marker-end="url(#tip)"/><rect x="400" y="118" width="180" height="60" rx="11" fill="#fff" stroke="#d5d6e2" stroke-width="1.5"/><text x="490" y="144" font-size="14" fill="#22223a" text-anchor="middle" font-weight="650">Yes: undo</text><text x="490" y="162" font-size="12.5" fill="#5c5e76" text-anchor="middle" font-weight="400">swap the 2 for a 4</text><path d="M580 148L626 148" fill="none" stroke="#8a8ca3" stroke-width="1.6" marker-end="url(#tip)"/><rect x="630" y="118" width="160" height="60" rx="11" fill="#fff" stroke="#d5d6e2" stroke-width="1.5"/><text x="710" y="144" font-size="14" fill="#22223a" text-anchor="middle" font-weight="650">Still stuck?</text><text x="710" y="162" font-size="12.5" fill="#5c5e76" text-anchor="middle" font-weight="400">try another slide</text><path d="M710 118C710 60 650 42 584 42" fill="none" stroke="#8a8ca3" stroke-width="1.6" marker-end="url(#tip)"/></svg></div><figcaption>A fatal tile is taken back and the other kind is tried, then the other slides. If nothing works, the game is over.</figcaption></figure>
+<p>There is one more use. When a new tile leaves the board nearly full with nothing to merge, the player may draw that tile again once, if enough other draws would have helped. It must wait eight moves between such redraws.</p>
+<p>The specialist uses about <b>30 undos per 1,000 moves</b>, or 1,071 in an average game of 35,480 moves.</p>
+<div class="note"><p><b>Undo matters a lot.</b> These players were trained with recovery switched on and collapse without it. An earlier specialist, late-11, averaged 3,743 points with no undo and no search. Our scores can’t be compared with those of ordinary 2048 programs.</p></div>
+<h2>Raw and adjusted scores</h2>
+<p>The raw score counts points from merges. The adjusted score takes off one point per move, and 100 for each undo made within eight moves of the last. For the specialist that lowers 1,036,775 to 954,677. This wiki uses raw scores unless it says otherwise.</p>
+<div class="next"><span><a href="wiki.html">← Overview</a></span><span><a href="wiki-decisions.html">How a player decides →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

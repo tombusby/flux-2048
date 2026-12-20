@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we test · Flux wiki</title>
+<meta name="description" content="One game can end at 100,000 points and the next at 2 million. Telling two players apart takes thousands of games and some discipline.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-testing.html" aria-current="page">How we test</a></li></ol></nav>
+<main>
+<h1>How we test</h1>
+<p class="lead">One game can end at 100,000 points and the next at 2 million. Telling two players apart takes thousands of games and some discipline.</p>
+<dl>
+<dt>Paired games</dt><dd>Both players start from the same random seeds. Comparing game by game can remove some of the luck, although the games soon diverge.</dd>
+<dt>95% interval</dt><dd>The range of true gains that fits the results. If it includes zero, we don’t claim a gain. It covers luck in the games, not luck in training.</dd>
+<dt>Screening, then a fresh test</dt><dd>Candidates are compared on a reused set of games. The winner of many tries is partly lucky, so it must prove itself on new games that played no part in choosing it.</dd>
+<dt>Written down first</dt><dd>The question, the games and the pass mark are logged before a run starts. Failures are logged too.</dd>
+<dt>Same game everywhere</dt><dd>Before a new player goes live, the browser version must reproduce a full test game: the same score, moves and undos.</dd>
+</dl>
+<h2>Glossary</h2>
+<dl>
+<dt>Attempt</dt><dd>One slide, including those later undone.</dd>
+<dt>Five-hole search</dt><dd>Looking one step ahead whenever a slide could leave five or fewer empty cells.</dd>
+<dt>50/50 search</dt><dd>The same, averaged equally with the direct estimate.</dd>
+<dt>Generalist</dt><dd>An older six-cell player trained on ordinary games and used for the opening.</dd>
+<dt>Specialist</dt><dd>The full-size player, first trained for the late game and now used from the opening.</dd>
+<dt>Compact player, or student</dt><dd>The 5 MB player, first made by imitating the specialist.</dd>
+<dt>Weights</dt><dd>The learned numbers in a table or net.</dd>
+</dl>
+<div class="next"><span><a href="wiki-limits.html">← Are we near the limit?</a></span><span></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

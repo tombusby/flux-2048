@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Practise against difficult legal draws · Flux wiki</title>
+<meta name="description" content="Would training against unusually difficult tile placements help when the draws return to normal?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>07 · Practise against difficult legal draws</h1>
+<p class="lead">Would training against unusually difficult tile placements help when the draws return to normal?</p>
+<p>Use the <a href="wiki-research-protocol.html">shared protocol</a> and a reproducible <a href="wiki-research-03-neural.html">03</a> training checkpoint. Budget three hours. All evaluations for promotion use ordinary random spawns.</p>
+<h2>Question</h2>
+<p>Does training against rare but legal placements make the player more robust under the ordinary game distribution? Earlier late-start practice changed where games began. This test changes which difficulties the player faces during play.</p>
+<h2>Bounded opponent</h2>
+<p>Keep the initial two spawns, redraws and mandatory recovery untouched. Only intervene at the first normal spawn after a slide with two to five holes. Sample the tile rank normally. With probability 0.10 on eligible turns and no more than once in 32 accepted moves, sample two distinct empty cells uniformly. Let a frozen opponent choose the more difficult location. Use the same sampled rank in both. The player never sees the intervention flag. Never substitute illegal draws.</p>
+<p>Define difficulty as lower predicted survival over 100 moves from a frozen 04 head, or lower best legal continuation under a frozen 03 critic when that head is unavailable. Use one fixed estimator per comparison. Break ties uniformly. If evaluating both cells costs too much, restrict to a development-fixed set of congestion windows and record the restriction.</p>
+<h2>Training arms</h2>
+<ul><li>A continues ordinary training, with identical eligibility checks and dummy candidate evaluation so overhead is measurable.</li><li>B uses the intervention schedule but chooses randomly between the two cells. This checks implementation and stream effects.</li><li>C chooses the worse cell. Freeze the opponent for the first half, then refresh it once from C's midpoint for the second half.</li><li>Optional follow-up after a successful C pilot trains a small opponent to predict the player's loss within 100 moves. Keep the same constraints and test against C in a new registration.</li></ul>
+<p>Use separate RNG for proposal generation, choice and environment. Match starting weights, accepted steps, update counts, optimiser and normal game fraction. Keep at least half the environments entirely ordinary in each arm. Retain compact records of hard positions, interventions and recovery responses. Train only on each arm's own valid trajectories. An off-policy failure library requires a separately justified replay loss.</p>
+<h2>Validation and stopping</h2>
+<p>Test all proposal cells for legality and rank preservation. On fixed boards verify B's uniform marginal location frequencies analytically and by simulation. With intervention disabled reproduce the control. Ensure all opponent code is absent from evaluation. Log intervention frequency, distribution by mass, training throughput and any collapse in ordinary performance.</p>
+<p>Evaluate A, B and C on 300 paired ordinary development starts and separately on 100 stress starts from an unseen opponent snapshot. Flag a B versus A difference over 10% for investigation before interpreting C. Advance C to replication only if ordinary mean beats both controls by at least 5% with nonnegative adjusted change against A. A stress-only win is a negative result for the primary question. Use the common promotion ladder if competitive. Deliver intervention examples, distribution checks, control results and a reproducible stress suite.</p>
+<div class="next"><span><a href="wiki-research-06-redraw.html">← Redraw decisions</a></span><span><a href="wiki-research-08-strategy.html">Long-term planning →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

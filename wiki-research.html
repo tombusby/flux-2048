@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where could the next breakthrough come from? · Flux wiki</title>
+<meta name="description" content="One narrow score range accounts for more than a quarter of the expert’s games. We want to find out why, then test nine ways to improve play.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="page">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+
+<h1>Where could the next breakthrough come from?</h1>
+<p class="lead">One narrow score range accounts for more than a quarter of the expert’s games. We want to find out why, then test nine ways to improve play.</p>
+<h2>Why do so many games end here?</h2>
+<p>Across three sets of 5,000 assisted games, the specialist called anneal finished 4,110 games between 830,000 and 839,999 points. In every one of those games its largest tile was 32,768.</p>
+<p>Consider a board whose tiles add up to 65,534. Even if every possible pair could merge, it would still need 15 of the 16 cells to hold that total. The next large merge could free up space. The challenge is to survive long enough to make it.</p>
+<p>The scores alone cannot tell us whether the player made a costly choice hundreds of moves earlier or simply got an unlucky draw. Our first study would replay those decisions.</p>
+<h2>Proposed studies</h2>
+<p>These are plans. Pilot budgets limit the time spent exploring an idea. See <a href="wiki-results.html">measured results</a> for the performance of existing players.</p>
+<div class="scroll"><table class="words"><thead><tr><th scope="col">Brief</th><th scope="col">Decision it informs</th><th scope="col">Prerequisite</th><th scope="col">Pilot ceiling</th></tr></thead><tbody><tr><th scope="row"><a href="wiki-research-00-diagnosis.html">00 · Diagnose losses</a></th><td>How far back should intervention start?</td><td>Frozen expert</td><td>90 min</td></tr><tr><th scope="row"><a href="wiki-research-01-solver.html">01 · Consolidation solver</a></th><td>Can extra compute produce better choices?</td><td>00 snapshots</td><td>2 h</td></tr><tr><th scope="row"><a href="wiki-research-02-decisions.html">02 · Move comparisons</a></th><td>Can we learn those choices cheaply?</td><td>00 and branch runner, 01 optional</td><td>3 h</td></tr><tr><th scope="row"><a href="wiki-research-03-neural.html">03 · New neural players</a></th><td>Which architecture and training source deserve scale?</td><td>Native game adapter, no teacher needed for scratch</td><td>6 h</td></tr><tr><th scope="row"><a href="wiki-research-04-horizons.html">04 · Multiple horizons</a></th><td>Does learning about future danger improve play?</td><td>One working 03 model</td><td>3 h</td></tr><tr><th scope="row"><a href="wiki-research-05-ranks.html">05 · Rank representation</a></th><td>Does compression erase useful distinctions?</td><td>00 traces, 02 or 03 for play</td><td>90 min</td></tr><tr><th scope="row"><a href="wiki-research-06-redraw.html">06 · Redraw decisions</a></th><td>Can we improve recovery under the same rules?</td><td>00 replay adapter</td><td>2 h</td></tr><tr><th scope="row"><a href="wiki-research-07-adversary.html">07 · Hostile practice</a></th><td>Does practising rare legal draws improve normal play?</td><td>Repeatable 03 learner</td><td>3 h</td></tr><tr><th scope="row"><a href="wiki-research-08-strategy.html">08 · Strategic controller</a></th><td>Can long-term planning help before congestion?</td><td>00, branch runner</td><td>3 h</td></tr><tr><th scope="row"><a href="wiki-research-09-diversity.html">09 · Diverse strategies</a></th><td>Have related players converged on one style?</td><td>Repeatable 03 learner</td><td>4 h</td></tr></tbody></table></div>
+<h2>How we would choose the next study</h2>
+<ol><li>Start with 00. If replaying the same board usually saves the game, measure the value of changing the move versus changing the draw. Prioritise 06 when optional redraws matter. If survival is already poor far upstream, move the collection window earlier for 01 and 08.</li><li>Run 05's inexpensive collision audit on the same development traces. Start 01 with the measured bottleneck. If bounded search struggles, 02 can use paired rollouts independently.</li><li>Build 03 as the independent architecture track even if the solver fails. Select one reproducible training baseline before adding 04, 07 or 09. Test one change at a time.</li><li>Escalate training only after a pilot meets its local criterion. A research tool may be useful for labels even if too slow for deployment. Hold a separate review before scaling or combining winners.</li></ol>
+<p>Read the <a href="wiki-research-protocol.html">shared evaluation protocol</a> for scoring, controls and the evidence required to advance a player.</p>
+<div class="next"><span><a href="wiki-limits.html">← Are we near the limit?</a></span><span><a href="wiki-research-00-diagnosis.html">Locate the losses →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

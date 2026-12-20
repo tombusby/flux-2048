@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Plan across hundreds of slides · Flux wiki</title>
+<meta name="description" content="What happens if the player pursues a goal for 100 moves, such as protecting its largest tile or making room?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>08 · Plan across hundreds of slides</h1>
+<p class="lead">What happens if the player pursues a goal for 100 moves, such as protecting its largest tile or making room?</p>
+<p>Follow the <a href="wiki-research-protocol.html">shared protocol</a>. Budget three hours. Requires <a href="wiki-research-00-diagnosis.html">00 snapshots and replay</a>. Begin with a frozen tactical player so changes can be attributed to the controller.</p>
+<h2>Hypothesis</h2>
+<p>Some boards enter congestion with the wrong arrangement of large tiles. A temporary goal chosen before danger is visible may improve consolidation. Earlier shallow search and late-only practice did not test a persistent strategic choice.</p>
+<h2>Define four temporary policies</h2>
+<p>At an anchor freeze a reference corner chosen by the largest tile, with deterministic tie handling. Define normalised features in [0,1] on candidate afterstates. Use raw ranks and handle empty or tied peaks explicitly.</p>
+<ol><li>Neutral keeps anneal's complete ranking.</li><li>Anchor rewards keeping a largest tile near the reference corner, using one minus minimum Manhattan distance divided by six.</li><li>Order rewards a descending path from the reference corner. Choose once between the two row/column serpentine paths by the smaller initial sum of positive rank increases. Reward one minus that sum divided by 255.</li><li>Mobility rewards half the fraction of empty cells plus half the fraction of the 24 orthogonal edges containing equal nonzero ranks.</li></ol>
+<p>For active policies add a coefficient times the feature difference from the current board to anneal's candidate score. Set coefficient from 0.5 or 2 times the median positive top-two score gap measured on development. Preserve rescue and spawn mechanics. Use a fixed option for 100 accepted turns or until a peak change, whichever comes first. Compare 50 and 250 only in a separately labelled sensitivity check. All goal rewards are internal.</p>
+<h2>Learn the controller</h2>
+<p>Sample 600 training and 150 validation anchors, maximum four per source game, from a window preceding the 00 hazard. Include successful and failed source games. Run all four options with eight matched independent futures per anchor. Continue neutrally after the option to a common 512-turn horizon or termination. Label each by earned score plus frozen continuation estimate and separately by milestone reach. If the hazard is further away, record the missing horizon coverage.</p>
+<p>Fit a small regularised linear model per option predicting excess value over neutral from current mass bits, rank gaps, holes, peak layout, legal actions, cooldown and ordering features. Standardise on training only. Select ridge penalty from 0.1, 1 and 10 using validation. Choose neutral unless the best predicted improvement exceeds a threshold of zero or one validation residual standard error, fixed before diagnostics. Never condition on the original outcome.</p>
+<h2>Controls and decision</h2>
+<p>Compare with neutral, best single fixed option and a random controller with the same option frequencies. Estimate an optimistic selection ceiling by choosing the best option from one set of futures and evaluating on independent replicates. Report option use, persistence, changed actions, corner switches, and new versus banked points. Test identity when neutral, anchor reset, legal ordering, symmetry and resume during an option.</p>
+<p>On 150 fresh diagnostic anchors require positive mean independent gain over both neutral and the fixed option and at least two options used on 10% of anchors each before full-game screening. Activate only inside the frozen mass window, recomputing after expiry. If a single fixed option wins, isolate it as a new hypothesis. If no option changes moves, report inadequate intervention strength. Deliver controller weights, anchor comparisons and representative traces.</p>
+<div class="next"><span><a href="wiki-research-07-adversary.html">← Adversarial practice</a></span><span><a href="wiki-research-09-diversity.html">Different playing styles →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

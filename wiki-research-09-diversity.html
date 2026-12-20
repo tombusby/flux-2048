@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Search for different playing styles · Flux wiki</title>
+<meta name="description" content="Could preserving several playing styles discover a stronger strategy than keeping only the highest scorers?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>09 · Search for different playing styles</h1>
+<p class="lead">Could preserving several playing styles discover a stronger strategy than keeping only the highest scorers?</p>
+<p>Follow the <a href="wiki-research-protocol.html">shared protocol</a>. Budget four hours. Use a functioning <a href="wiki-research-03-neural.html">03</a> small learner with affordable independent checkpoint storage. Run sequentially. Do not allocate a population of full specialist tables on the GPU.</p>
+<h2>Hypothesis</h2>
+<p>A shared training history may hide strategies with different strengths. Test whether selection for behavioural diversity discovers stronger players than equally expensive selection by score alone. Sibling weight averaging gave no confirmed benefit.</p>
+<h2>Describe behaviour</h2>
+<p>On ordinary development games collect statistics in matched mass bands, reporting missing late bands separately. Compare players over a common early band reached by at least 80% of initial games. Pin the band and thresholds from a separate calibration set.</p>
+<ul><li>Corner occupancy of a largest tile and frequency of displacement per 1,000 accepted moves.</li><li>Best descending snake ordering over eight orientations, using normalised positive rank increases as in 08.</li><li>Mean holes and mergeable edges, and frequency of deliberately choosing fewer holes than available.</li><li>Recovery use, orientation changes and action disagreement on a fixed bank of 500 development decisions.</li></ul>
+<p>Use corner occupancy and ordering as a 3×3 archive with calibration tertiles. If a descriptor is constant, replace it with mobility before starting selection. Verify rotations and reflections preserve style features. Re-evaluate the same checkpoint on two samples to estimate descriptor noise. Never count rotated copies as independent strategies.</p>
+<h2>Population and control</h2>
+<p>Start with four independently initialised small models trained for equal steps under the 03 scratch recipe. If using independently trained teacher-assisted founders instead, label the limitation and keep a separate scratch study. Clone the same founders into both arms without sharing subsequent optimiser state. Pin identical environment-step and candidate-evaluation budgets.</p>
+<p>For three generations produce four children per arm, one at a time. Each gets the same update count and one training-only perturbation from a fixed balanced schedule of entropy multipliers 0.5, 1, 1.5 and 2. Keep the game reward identical. A selects parents uniformly from the top four by raw score. B samples occupied archive cells uniformly and keeps the best raw scorer per cell. Retain parent identifiers, optimiser states, seeds and all candidates. Do not mix weights.</p>
+<p>Use 40 paired development games per candidate per generation with a fresh block each generation. Re-evaluate competing incumbents on that block and charge both arms equal evaluation budgets. Allocate unused control evaluations to repeatability checks. Select one finalist per arm using a separate 150-game validation block. If projected costs exceed the pilot, reduce equal steps before launch or register a feasibility-only study.</p>
+<h2>Gates</h2>
+<p>Report occupied cells, independent lineages, descriptor repeatability, pairwise action disagreement, score, adjusted score and progress per hour. On 300 additional paired development starts require at least three reproducible occupied cells, two lineages, and B's finalist at least 5% ahead of A's with nonnegative adjusted change to justify replication. Treat diversity without strength as an exploratory finding. Use the shared ladder for a contender against anneal.</p>
+<p>Deliver the archive map, genealogy, representative games, candidate costs and comparison with score-only selection. A follow-up may route decisions between complementary players. That requires an independent test and cannot use these evaluation games for training.</p>
+<div class="next"><span><a href="wiki-research-08-strategy.html">← Long-term planning</a></span><span><a href="wiki-research-protocol.html">Evaluation protocol →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Audit information lost through rank compression · Flux wiki</title>
+<meta name="description" content="When the player treats different large tiles as equivalent, how often does it lose information that would change a move?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>05 · Audit information lost through rank compression</h1>
+<p class="lead">When the player treats different large tiles as equivalent, how often does it lose information that would change a move?</p>
+<p>Follow the <a href="wiki-research-protocol.html">shared protocol</a>. Budget 90 minutes. Begin with development traces from <a href="wiki-research-00-diagnosis.html">00</a>. The audit stands alone. Use <a href="wiki-research-02-decisions.html">02</a> or <a href="wiki-research-03-neural.html">03</a> for a learned follow-up.</p>
+<h2>Question</h2>
+<p>The existing transfer rule closes missing ranks to reuse familiar patterns. It previously helped sparse late starts. A single stage tag and a selected winning trace do not establish how often missing information changes a decision. Measure the effect before enlarging tables.</p>
+<h2>Audit</h2>
+<ol><li>Reproduce the actual input path in six/gpu/tuples.cpp and six/summit/transfer.h including the pre-slide peak argument. Record raw and compressed afterstates, legal action, gain, parent board, previous peak, cooldown and all six-cell indices. Verify 10,000 rows against the native implementation. Include dense boards where compression stops early.</li><li>Canonicalise using one symmetry for the full decision and its actions. Group by compressed board and separately by the ordered list of compressed candidate features, legal mask and immediate gains. Retain different raw boards from different games. Count exact collisions, affected games and positions, and tile gaps collapsed. Local pattern collisions are a separate statistic. A shared tuple alone does not imply the complete player makes identical choices.</li><li>On up to 200 matched collision groups compare legal rankings and independent branch outcomes, 16 paired continuations per action for the top two with the 02 horizon. Keep future RNG separate from source games. Compare action preferences within groups, conditioning on cooldown and rescue eligibility. Estimate disagreement noise by repeating the same raw root on independent futures.</li><li>If fewer than 50 natural groups exist, report coverage and construct a diagnostic stress set by expanding high-rank gaps while preserving compression and rank limits. Verify legal transitions and gains. Label synthetic boards separately. No inference about natural frequency from this set.</li></ol>
+<h2>Representation test</h2>
+<p>Use the same scorer, data and optimiser for three inputs. A receives compressed ranks and ordinary context. B adds per-cell absolute rank, difference from peak and gap to the next distinct rank. C adds to B the mass bit vector, popcount, missing-rank mask and distance to next power of two. Use fixed input width with unused channels zeroed. Compute all features from observable state only. Include raw-rank-only as an ablation if time permits. Hold out entire source games and keep exact collision families in one split.</p>
+<h2>Decision</h2>
+<p>Deliver collision histograms, representative paired boards, noise estimates, ranking loss and timings. If at least 50 natural groups are available and preference conflict exceeds the repeat-noise rate by 5 percentage points, prioritise a representation trial. Otherwise a 2% relative reduction in validation pairwise log loss on representative natural positions also justifies a trial. Require positive independent decision gain before screening a player. Report the audit alone if no trained adapter exists. A synthetic effect alone cannot justify promotion.</p>
+<div class="next"><span><a href="wiki-research-04-horizons.html">← Multiple horizons</a></span><span><a href="wiki-research-06-redraw.html">Redraw decisions →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

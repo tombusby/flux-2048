@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Build independent neural players · Flux wiki</title>
+<meta name="description" content="How do three neural architectures compare when they learn from the expert or start from scratch?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>03 · Build independent neural players</h1>
+<p class="lead">How do three neural architectures compare when they learn from the expert or start from scratch?</p>
+<p>Follow the <a href="wiki-research-protocol.html">shared protocol</a>. Six-hour feasibility pilot. This assignment includes teacher-assisted and genuinely independent learning. It can start without solver data.</p>
+<h2>Engineering prerequisite</h2>
+<p>Measure installed device, usable VRAM, available training backends and numerical support. Test a forward, backward and optimiser step on the actual device. Do not assume CUDA. Prefer an existing compatible GPU backend. If needed, use the existing OpenCL stack for a small dense prototype and CPU reference gradients. Mark unsupported architectures explicitly and cost the missing implementation. No silent CPU substitution for a GPU comparison.</p>
+<p>Expose a vectorised native environment with legal actions, ordered recovery, raw rewards, accepted-turn counters, terminal causes and deterministic per-game streams. Batch across independent games. Benchmark batches 32, 128 and 512 for simulation, transfer, inference and updates separately. Use FP32 initially. Verify gradients on a tiny reference batch and overfit 128 examples. Check exact save/resume. Allocate 30 minutes to preflight, 2 hours to architecture screening, 3 hours to the two training tracks and 30 minutes to evaluation within the pilot.</p>
+<h2>Common contract</h2>
+<p>Input is the pre-slide 4×4 board with raw rank embeddings 0–17, row/column coordinates, empty mask, neighbouring equalities and signed rank gaps. Supply global log mass, mass bits, distance to next power of two, highest rank and cooldown. No future information. Output four masked action logits and scalar value in normalised future points. Rank all legal moves for rescue. Apply random dihedral augmentation with action remapping. No search in the first architecture comparison. Measure greedy inference and optional search separately.</p>
+<div class="scroll"><table class="words"><thead><tr><th scope="col">Candidate</th><th scope="col">Minimum implementation</th></tr></thead><tbody><tr><th scope="row">Residual CNN</th><td>64 channels, 3×3 padded stem and four two-convolution residual blocks, group normalisation, ReLU, flattened spatial head plus globals</td></tr><tr><th scope="row">Transformer</th><td>16 cell tokens, learned row and column embeddings, global token, four pre-normalised blocks, width 96, four heads, feed-forward width 192, global readout</td></tr><tr><th scope="row">NNUE-style</th><td>Learned 128-wide vectors for cell/rank and adjacent ordered rank pairs, sum active features, concatenate globals, 256 and 128 nonlinear hidden units. Verify incremental updates against full recomputation before optimising.</td></tr></tbody></table></div>
+<p>Record actual parameter count, bytes and throughput. Aim for 0.25–2M parameters where practical. Compare common sample counts and wall-clock costs. Include a small plain MLP as a pipeline control. Use one shared dataset of up to 250k teacher moves and 25k validation moves split by game. Shortlist on validation legal cross-entropy, greedy mean over 100 fresh development starts and speed. Pick highest game mean, breaking differences under 5% by speed. Report incomplete arms fairly.</p>
+<h2>Track A · Teacher-assisted</h2>
+<p>Use anneal's requested move before rescue as the hard label and actual remaining raw score as value target. Standardise targets with training statistics. Minimise legal cross-entropy plus 0.25 Huber value loss, AdamW 0.0003, batch 256, gradient norm cap 1, up to five epochs. Retain the best validation checkpoint. On the shortlisted model collect its own states, relabel with anneal or the validated 02 reranker, and mix 50% new examples for one additional pass. Compare against an equal-update teacher-only continuation. Then run one independent self-play phase using the recipe below. Record ancestry throughout.</p>
+<h2>Track B · Random initialisation</h2>
+<p>Start fresh on the shortlisted architecture with separate RNG and no teacher weights, labels, teacher search, replay or teacher-derived normalisation. Retain the same game mechanics and fixed recovery rules. Sample the first slide from the legal policy, then order remaining slides deterministically by logits. Compute policy loss on the requested action, including transitions changed by rescue.</p>
+<p>Use synchronous advantage actor–critic with 128 environments, 128 accepted turns per rollout, gamma 1, GAE lambda 0.95, terminal bootstrap zero, reward equal to accepted merge gain divided by 1,024. Normalise advantages per batch. Loss is policy gradient plus 0.5 Huber critic loss minus 0.01 entropy. Adam at 0.0003, gradient norm cap 1. Log entropy, explained variance, reward scale, episode lengths and terminal counts. Exclude training bonuses in this baseline. Check the return recursion against hand-computed episodes. Give both self-play phases equal environment steps within the shorter feasible time. Periodically evaluate deterministic play on development seeds.</p>
+<h2>Decision</h2>
+<p>Compare initial, midpoint and final checkpoints on 200 paired development starts. Report teacher agreement, learning curves per million accepted turns and per hour, milestone rates, speed and training stability. Track A proceeds to a larger research proposal if it exceeds 75% of anneal's matched score or significantly beats the equal-update control. Track B merits further work if its final paired gain over midpoint has a positive lower bound and it reaches 4,096 in at least 10% of games. These are feasibility gates only. Run the shared promotion ladder only for a frozen contender exceeding anneal on development starts. Deliver model definitions, environment tests, trained checkpoints, reproducible configs and a cost projection for ten times the pilot steps.</p>
+<div class="next"><span><a href="wiki-research-02-decisions.html">← Move comparisons</a></span><span><a href="wiki-research-04-horizons.html">Multiple horizons →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Solve short consolidation sequences · Flux wiki</title>
+<meta name="description" content="Can a planner work out which moves are most likely to complete a large merge before the board fills up?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>01 · Solve short consolidation sequences</h1>
+<p class="lead">Can a planner work out which moves are most likely to complete a large merge before the board fills up?</p>
+<p>Use the <a href="wiki-research-protocol.html">shared protocol</a> and <a href="wiki-research-00-diagnosis.html">00 snapshots</a>. Budget two hours. Deliver a bounded offline planner and labels. Do not promise complete tablebases.</p>
+<h2>Question and control</h2>
+<p>Can planning through congestion improve the probability of making 65,536 compared with anneal? Extra depth based on mass alone previously cost twice the leaves for little demonstrated benefit. The four-draw guard used a short survival penalty. This experiment targets a specific merge with explicit recovery transitions.</p>
+<h2>Implementation</h2>
+<ul><li>Start with 100 development and 100 validation roots from distinct games in the measured window, peak 32,768 and at least two actions. Use the closest available pre-merge anchor for exact shallow tests. Keep selection independent of the original ending.</li><li>Decision nodes choose an ordered legal list. At first optimise the first slide only, retaining anneal order for the others. Chance nodes enumerate every hole uniformly and 2 or 4 with weights 0.9 and 0.1. Follow policy 3 optional redraw and mandatory rescue exactly, including alternative slides and retry counters. Use the final accepted slide for gain. One depth unit is an accepted turn. Prohibit access to future draws.</li><li>Return milestone probability bounds. Reaching 65,536 gives [1,1], terminal loss [0,0], and an unresolved leaf [0,1]. Average at chance nodes and maximise each bound at decision nodes. Keep estimated rollout values separate. Break ties with anneal. Stop expanding dominated actions when their upper bound falls below another lower bound.</li><li>Cache complete raw board, phase, remaining depth, cooldown, objective, and action order or remaining rescue choices where relevant. Include all variables affecting downstream policy. Start with exact keys. Enable symmetry canonicalisation only after action remapping and tie behaviour pass equivariance tests. Cap cache at 512 MiB.</li><li>Implement depths 1, 2 and 4, then iterative deepening at 1k, 10k and 100k expanded nodes per root. Prioritise large unresolved probability mass. For overlapping intervals use seeded anneal rollouts to rank uncertain actions, explicitly marking estimates. Never call a heuristic result solved.</li></ul>
+<h2>Checks and pilot</h2>
+<p>Compare against independent exhaustive enumeration on 200 small legal roots through depth two. Test terminal and already successful boards, a one-hole opposite-rank recovery, a failed alternative and cooldown expiry. Require normalised probabilities, enclosing bounds, cache equivalence and valid interrupted results. Compare with Monte Carlo on a fixed shallow subset.</p>
+<p>Select a node budget on development by held-out continuation gain per CPU second. Compare anneal, equal-time flat rollouts and planner at that budget. Evaluate each chosen action on 32 independent matched futures per validation root, then return to anneal until death, target or 2,500 accepted moves. Report censoring bounds, paired reach gain, cost, solved fraction, cache hits, disagreements and performance by mass.</p>
+<h2>Gate</h2>
+<p>Export planner labels for 02 if validation reach gain over anneal is at least 3 percentage points with a positive paired lower bound and at most 5% censoring. Report whether it beats flat rollouts. If flat rollouts win, keep the cheaper label source. If inconclusive, retain the bounds and throughput data. For game screening require a deterministic trigger fixed on development and projected full-match feasibility under the protocol. Save roots, action bounds, estimates, node counts, selected moves and independent outcomes separately.</p>
+<div class="next"><span><a href="wiki-research-00-diagnosis.html">← Locate the losses</a></span><span><a href="wiki-research-02-decisions.html">Move comparisons →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

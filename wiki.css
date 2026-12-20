@@ -17,7 +17,7 @@ nav a[aria-current]{background:#ece8fd;color:#4a30c9;font-weight:650}
 h1{font-size:clamp(28px,4.6vw,38px);letter-spacing:-1.2px;line-height:1.15;margin:0 0 12px;text-wrap:balance}
 h2{font-size:23px;letter-spacing:-.6px;line-height:1.25;margin:42px 0 10px}
 h3{font-size:17px;margin:26px 0 6px}
-main p,main li{max-width:68ch}
+main p,main li{max-width:68ch;overflow-wrap:anywhere}
 main li{margin:5px 0}
 .lead{font-size:18.5px;color:#43455e;margin:0 0 24px}
 figure{margin:24px 0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px}

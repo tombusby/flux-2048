@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a proposed player would qualify · Flux wiki</title>
+<meta name="description" content="Each study has a small pilot. A promising candidate then has to beat the same expert on fresh games, with the rules and checkpoint fixed in advance.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>How a proposed player would qualify</h1>
+<p class="lead">Each study has a small pilot. A promising candidate then has to beat the same expert on fresh games, with the rules and checkpoint fixed in advance.</p>
+<h2>Fair comparisons</h2>
+<p>The reference is anneal with assisted recovery and 50/50 search from the opening. The Flux bonus is off. Games start with two tiles and end at loss or the first 131,072 tile. See <a href="wiki-testing.html">how we test</a> for background.</p>
+<p>Keep every position, replay and alternate future from a single game together. Use separate games for learning, choosing a model and testing it. Record the model, settings, random seeds and decision criteria before play.</p>
+<h2>Evaluation ladder</h2>
+<ol><li>Use the brief's pilot gate. Select at most one candidate per family using validation only, with cheaper inference breaking ties. Freeze checkpoint, policy, training provenance, evaluation binary and hashes. Estimate match time from at least 20 development games. Cap each assignment's screen plus confirmation at 12 additional machine hours. If projected cost exceeds that, return a costed plan before launching the oversized phase.</li><li>Screen on 1,000 new paired native starts against anneal. Advance if mean raw gain is at least 30,000 and mean adjusted gain is nonnegative. Assignment 06 substitutes its adjusted objective. A model intended only to improve an internal baseline can pass its local research gate without earning this test. If validation clearly trails anneal, skip expensive promotion testing and report the gap.</li><li>Confirm one frozen winner once on 5,000 further paired starts. Primary success requires positive lower bound of the paired 95% interval and nonnegative secondary mean gain. No optional stopping, retuning on these games or replacement finalist. Separate investigations have separate tests. Disclose how many were tried. For an overall claim across families apply Holm correction to the prespecified family of primary tests, counting untested families as no rejection. Replicate successful training with a second independent training seed before attributing gains to the method.</li><li>Match on seed and require exactly one row per arm per start. For each game adjusted = max(0, score − attempts − 100 × bursts). Report both mean scores and paired differences with mean ± 1.96 × sample SD of differences / sqrt(n). Include reach rates through 131,072, attempts, undos per 1,000 attempts, bursts, leaves, time per move, peak memory and model bytes. Use paired bootstrap by source game for branch or milestone comparisons, 2,000 resamples with recorded seed. Report denominators. Intervals over starts exclude retraining variance. Few rare successes are descriptive only.</li></ol>
+<div class="next"><span><a href="wiki-research-09-diversity.html">← Different playing styles</a></span><span><a href="wiki-testing.html">How we test →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

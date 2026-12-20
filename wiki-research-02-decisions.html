@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Learn which slide wins · Flux wiki</title>
+<meta name="description" content="Can a network pick the better of two slides even when it struggles to predict the final score?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>02 · Learn which slide wins</h1>
+<p class="lead">Can a network pick the better of two slides even when it struggles to predict the final score?</p>
+<p>Follow the <a href="wiki-research-protocol.html">shared protocol</a>. Requires the <a href="wiki-research-00-diagnosis.html">00 branch runner</a>. Use <a href="wiki-research-01-solver.html">01</a> only if its labels passed validation. Budget three hours.</p>
+<h2>Hypothesis</h2>
+<p>A relative comparison between legal moves may generalise where a whole-board correction to absolute score failed. The old rejected-slide refit improved residual prediction and damaged play. Do not repeat that additive correction.</p>
+<h2>Generate decisions</h2>
+<p>Collect up to 8,000 training, 1,000 validation and 1,000 diagnostic decisions, at most eight per game. Target 40% direct/search disagreements, 40% congestion anchors and 20% uniform multi-action positions. Assign overlapping cases in that order and log achieved proportions. Maintain a separate uniformly sampled diagnostic slice. Store original board, legal mask, every afterstate, merge gains, recovery context, raw teacher values, source and inclusion stratum.</p>
+<p>Compare the top two search moves, adding the best direct move if absent. Force each first, preserve rescue rules, then continue with anneal. Start with four matched futures per move. Use 256 accepted turns or terminal. Primary label is difference in earned points plus frozen continuation value at cutoff, zero continuation at terminal. Keep raw gain, bootstrap and milestone labels separate. Use the same evaluator scale across actions. Audit target drift on 100 pairs with longer 1,024-turn continuations. Never treat a forced slide as the accepted slide after rescue.</p>
+<p>Spend up to 16 total futures on close consequential comparisons using a development-fixed rule. For example, expand when the estimated gap is within two standard errors and either branch experienced a loss. Log allocation. Use fresh fixed-count continuations for evaluation. Do not combine 01 probability labels with point differences. Fit a separate auxiliary head if available.</p>
+<h2>Model and controls</h2>
+<p>Implement a shared scorer over original board and candidate afterstate, using rank embeddings of width 16, flattened cell features, merge gain, cooldown and holes, then dense layers 256 and 128 with ReLU and one logit. Test a second arm with normalised teacher gaps. Score all legal actions in one batch. Randomly transform board and action together under the eight board symmetries.</p>
+<p>Fit pairwise logistic loss on logit differences with target equal to the fraction of paired wins plus half ties. Compare a same-capacity network predicting mean point differences via Huber loss and a teacher-imitation control. Normalise using training data only. Adam at 0.001, batch 256, maximum 10 epochs, early stop after two stale validation epochs. Test swap antisymmetry, ties, legal masking, terminal targets and symmetry transforms.</p>
+<h2>Integration and gate</h2>
+<p>Use as a reranker of the two leading moves within the training domain. Preserve all other ordering. Select a confidence threshold from 0.55, 0.65 and 0.75 on validation, retaining anneal below threshold. Record actual changed-move rate. Compare chosen actions against anneal on independent outcomes, including unchanged decisions as zero gain. Report both expected point difference and win rate since a majority of small wins can hide large losses.</p>
+<p>Advance the best validation arm to the shared screen if independent diagnostic mean point gain is positive and it changes at least 1% of eligible choices. Report uncertainty even if wide. The earlier per-decision test lacked sensitivity, so treat this as triage only. Deliver pairs, sampling audit, learning curves, model export, decision traces and paired game results.</p>
+<div class="next"><span><a href="wiki-research-01-solver.html">← Consolidation solver</a></span><span><a href="wiki-research-03-neural.html">New neural players →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Locate the losses before training · Flux wiki</title>
+<meta name="description" content="How early can we tell whether the player will reach 65,536? Replay the same board with different draws and different first moves.">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>00 · Locate the losses before training</h1>
+<p class="lead">How early can we tell whether the player will reach 65,536? Replay the same board with different draws and different first moves.</p>
+<p>Read the <a href="wiki-research-protocol.html">shared protocol</a>. Implement and run a diagnostic only. Budget 90 minutes. Deliver reusable trace capture, replay and branch comparison code for 01, 02, 05, 06 and 08.</p>
+<h2>Question</h2>
+<p>Are the concentrated losses near 830,000 points preceded by a long decline in survival chances, a few decisive slides, or high sensitivity to random draws? The historical score histogram is a clue. Total mass and connectivity must be observed directly.</p>
+<h2>Capture</h2>
+<ol><li>Extend the snapshot pattern in six/gpu/endgame.h to arbitrary accepted turns using a ring buffer or deterministic replay from seed. Log after an accepted spawn and before the next decision. Capture the full native state specified in the protocol, plus turn, visits, total mass M = sum of 2^rank over nonempty cells, occupied cells, popcount(M), holes, immediately mergeable adjacent pairs, peak location, legal count, direct and searched rankings. Record attempted and accepted slides separately. Log rejected draws without adding them to mass.</li><li>Collect 600 development and 300 separate validation games. Produce exact final mass and peak histograms, 10k score bins, and survival conditional on entering each 256-mass interval around 65,536. Count distinct games entering each interval. Score, mass and maximum tile are separate measurements. Popcount is a lower bound on occupied cells.</li><li>For each game take the first decision at or above mass 65,536 minus each of 4,096, 2,048, 1,024, 512, 256, 128 and 64, while peak is below 65,536. Include successful and failed trajectories. Track missing anchors and already completed milestones. Separately extract 10, 50, 100, 500, 1,000 and 2,000 accepted moves before death for failures in [830000,840000). This retrospective subset cannot estimate population risk.</li></ol>
+<h2>Replay and intervention</h2>
+<p>Verify 100 snapshot resumes with the original RNG against uninterrupted endings. Include retries and cooldown boundaries. Check mass change equals the accepted draw on ordinary turns. Flag terminal exceptions explicitly.</p>
+<p>For 60 development and 60 validation games sampled uniformly from those entering the first mass window, branch each available mass anchor into eight new futures using frozen anneal. Stop at 65,536, loss or 2,500 accepted moves. Mark horizon survivors as censored and report lower and upper reach bounds. Repeat the rewind analysis on up to 30 failures per split. Never count original futures as independent samples.</p>
+<p>At one anchor per sampled game with at least two legal moves, force each of the top two as first choice, retaining the remaining rescue order. Pair 16 new futures by replicate. Keep the RNG distribution valid when hole counts differ. Record when rescue changes the requested action. Re-evaluate the apparently better choice on 16 independent futures to measure selection bias. Report time and extrapolate before scaling.</p>
+<h2>Decision and outputs</h2>
+<p>Produce anchors.csv, replay-check.json, branches.csv, mass-hazard.csv, two plots of reach versus mass and rewind distance, and a short report with source-game intervals. Plot the number at risk. Compare replay survival within the same failed games at each rewind. Report the proportion of boards with mixed outcomes. A replay win alone does not establish a policy error.</p>
+<p>Choose on development the earliest mass anchor with at least 20% observed failure before the milestone, at most 5% censoring and at least 30 games. Validate that fixed anchor on the second cohort and publish its snapshot schema and development bank for 01. If it fails validation, report uncertainty and retain the whole window. If independent forced-action selection improves reach by at least 3 percentage points, prioritise 02. If rank compression or retries concentrate around the losses, flag 05 or 06. No checkpoint promotion.</p>
+<div class="next"><span><a href="wiki-research.html">← Research</a></span><span><a href="wiki-research-01-solver.html">Consolidation solver →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

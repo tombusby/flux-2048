@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Predict danger at multiple horizons · Flux wiki</title>
+<meta name="description" content="Can predicting danger 10, 100 and 1,000 moves ahead help a player make better decisions now?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>04 · Predict danger at multiple horizons</h1>
+<p class="lead">Can predicting danger 10, 100 and 1,000 moves ahead help a player make better decisions now?</p>
+<p>Use the <a href="wiki-research-protocol.html">shared protocol</a> and a reproducible <a href="wiki-research-03-neural.html">03</a> learner. Budget three hours. Test whether richer training signals improve choices with the same inference policy.</p>
+<h2>Data and targets</h2>
+<p>Collect complete development trajectories from a fixed 03 checkpoint under its normal policy. Aim for 500 training and 100 validation games. Preserve per-turn rank, mass, action, score and counters. Store compact trajectories and derive targets in a backward pass. Sample up to 256 positions per game uniformly, plus up to 64 near congestion. Report calibration separately on uniform samples.</p>
+<p>For each decision label the following outcomes under the collecting policy.</p>
+<ul><li>Whether play remains possible after 10, 100 and 1,000 accepted moves. Mark a successful 131,072 stop as success. Mask incomplete horizons for interrupted games.</li><li>Whether the next larger peak is achieved, and whether 65,536 or 131,072 is reached before loss. Mask milestones already attained. Report positive counts. Omit a head from the pilot loss if fewer than 20 distinct training games are positive.</li><li>Remaining raw points, future undo count and future burst count. Use log1p for counts and training-only scaling.</li><li>Future point distribution via 11 quantiles from 0.05 to 0.95 spaced by 0.09. Predict ordered outputs using a free first value and positive softplus increments. Check coverage and ordering.</li></ul>
+<h2>Controlled comparison</h2>
+<p>Start every arm from identical backbone weights and train on identical rows, minibatch order and update count. Retain the base policy target and scalar critic. For a self-play learner use fresh on-policy batches for policy gradients and stored rows only for auxiliary losses. Never apply on-policy gradients to old trajectories.</p>
+<p>A is the original training loss. B adds 0.2 times mean masked binary cross-entropy over survival and milestones and 0.05 times mean Huber loss on the two count targets. C adds 0.2 times mean quantile pinball loss to A. Keep the 03 optimiser and cap at five passes over auxiliary data. Track gradient norms by head. Select on validation game score. Do not select by prediction error.</p>
+<p>Verify targets against hand-built short, terminal, interrupted and successful games. Test masking, zero-positive batches, nonincreasing predicted survival by horizon as a reported diagnostic, and calibration by peak. Report Brier scores, quantile coverage, count error and effective number of source games.</p>
+<h2>Gate</h2>
+<p>Compare frozen B and C to A on 300 new paired development starts. Keep the action rule identical and discard auxiliary heads at inference. Advance the best validation arm for repeat training if the development mean gain exceeds 5% over A with nonnegative adjusted change. Apply the shared ladder only if competitive with anneal. Save learning curves, target audits, calibration tables and game evidence. If prediction improves alone, stop. A risk-sensitive action selector would be a separate registered test requiring action-conditioned outcomes.</p>
+<div class="next"><span><a href="wiki-research-03-neural.html">← New neural players</a></span><span><a href="wiki-research-05-ranks.html">Rank compression →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

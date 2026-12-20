@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Optimise slide and redraw decisions together · Flux wiki</title>
+<meta name="description" content="Could a player earn a higher adjusted score by considering the cost of a redraw before choosing a slide?">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a></div></header>
+<div class="shell">
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="location">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<main>
+<p><a href="wiki-research.html">← Research programme</a> · Proposed study</p>
+<h1>06 · Optimise slide and redraw decisions together</h1>
+<p class="lead">Could a player earn a higher adjusted score by considering the cost of a redraw before choosing a slide?</p>
+<p>Read the <a href="wiki-research-protocol.html">shared protocol</a>, <a href="wiki-game.html">undo history</a> and <a href="wiki-research-00-diagnosis.html">00</a>. Budget two hours. Primary metric is adjusted score. Raw score is the guardrail.</p>
+<h2>Fixed game mechanics</h2>
+<p>Inspect six/night/train.cpp game, risk, rescue and Result::retry. Keep policy 3 as control. Offer the learned accept/redraw choice only where the current policy has its optional opportunity, including the risk predicate, nonempty hole set, at most five holes, no merge and moves − last > 8. At most one optional redraw. Preserve forced recovery exactly. Earlier historical penalties and mask 959 are not the current objective.</p>
+<p>A policy sees the proposed afterstate, observed spawn, counters and legal alternatives. It cannot see the next draw or RNG. Account for all attempts and burst charges including redraws that cause a later burst. The adjusted objective is computed after flooring at game end.</p>
+<h2>Generate comparisons</h2>
+<p>From fresh games record up to 10,000 eligible events across at least 300 source games, maximum 40 per game, split 70/15/15 by game. At each event branch into accept and redraw. For the latter sample an independent legal redraw, then couple subsequent streams by replicate. Keep the future policy identical. Use eight replicates, 256 accepted turns, and a frozen continuation estimate. Score differences as future gains minus incremental attempts and 100 per incremental burst plus bootstrap. Treat this as a proxy. Audit 100 events with longer continuations. Track cooldown, future rescue and burst changes.</p>
+<p>Train a small two-hidden-layer 128/64 ReLU network on the expected adjusted difference with Huber loss, Adam 0.001, five epochs, batch 256. Include before/after ranks, draw cell and rank, holes, merge options, risk class and cooldown. Compare with a grouped empirical mean by risk class. Validate thresholds of 0, 100 and 500 predicted points for redrawing. Keep baseline behaviour for unsupported inputs.</p>
+<h2>Joint policy</h2>
+<p>A uses anneal unchanged. B changes only the optional decision. C also reorders the top two slides at searched roots with possible eligibility. Enumerate legal spawn probabilities before observing a draw. Compute the expected incremental benefit of the learned choice relative to the baseline redraw rule, averaging across all draws including zero benefit on ineligible ones. Add this once to the baseline score for each slide. Avoid adding the full continuation twice. Validate the approximation against paired forced-slide rollouts. D is an unassisted policy-0 reference, with a matching unassisted candidate where applicable. Keep its results separate.</p>
+<h2>Checks and promotion</h2>
+<p>Test cooldown differences 8 and 9, an ineligible spawn, terminal opposite-rank recovery, a failed alternative, a burst chain and the score floor. Alter hidden future RNG and require unchanged current decisions. Verify the baseline path bit for bit.</p>
+<p>Select B or C by adjusted mean on 300 paired development games. Report changes in optional accepts, forced retries, bursts, raw score and milestones. Apply the shared screen with adjusted gain at least 30,000 and nonnegative raw gain. Confirm with positive adjusted lower bound and nonnegative mean raw gain. Record if a raw gain was purchased through extra recovery. Do not relax eligibility or change game rules within this experiment.</p>
+<div class="next"><span><a href="wiki-research-05-ranks.html">← Rank compression</a></span><span><a href="wiki-research-07-adversary.html">Adversarial practice →</a></span></div>
+</main>
+</div>
+<script src="wiki.js"></script>
+</body>
+</html>

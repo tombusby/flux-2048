@@ -21,7 +21,7 @@
 <div class="layout">
 <section aria-label="Game">
   <div class="stats">
-    <div><small>Score</small><strong id="score">0</strong></div>
+    <div><small id="scoreLabel">Score</small><strong id="score">0</strong></div>
     <div><small>Attempts</small><strong id="attempts">0</strong></div>
     <div><small>Undos</small><strong id="undos">0</strong></div>
   </div>
@@ -35,6 +35,7 @@
       <option value="1">1 / s</option><option value="5" selected>5 / s</option>
       <option value="25">25 / s</option><option value="100">100 / s</option>
       <option value="500">500 / s</option><option value="5000">Turbo</option>
+      <option value="auto" hidden disabled>Slow finish</option>
     </select>
   </div>
   <input id="seek" type="range" min="0" max="1" value="0" aria-label="Replay position">
@@ -49,8 +50,14 @@
         <option value="relay">Switch at 8,192 · 1,457,816 pts</option>
         <option value="expert">Specialist · 1,047,188 pts</option>
         <option value="random">90/10 retries · 1,256,580 pts</option>
+        <optgroup label="Full snake, from a late board">
+          <option value="far">Win from farthest out · 1,753 moves</option>
+          <option value="drift">Win after 40 random turns · 957 moves</option>
+          <option value="loss">Loss from the same board · 166 moves</option>
+        </optgroup>
       </select></label>
       <p id="provenance"></p>
+      <p id="about" hidden></p>
       <div id="jumps" aria-label="Replay highlights"></div>
     </div>
     <div id="interactive" hidden>

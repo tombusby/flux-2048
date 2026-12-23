@@ -1,0 +1,16 @@
+{
+  "late": true,
+  "source": 2974009984,
+  "group": "drift",
+  "initial": "HGFE9ACD87431013",
+  "result": "dead",
+  "handover": 133,
+  "handoverUndos": 86,
+  "keptMoves": 166,
+  "undos": 116,
+  "score": 5796,
+  "moves": 282,
+  "boardWins": 76,
+  "boardGames": 128,
+  "attempts": "LCwP628PD62trSwNra2tLCwPbyzv738sLCwPbw8PLI8Nra0sLA9vLH8svCwsD/9vLO/v7+/v7+/v7+9/LCwsrKysrKysrKysrKysLCysrKysrKysrKw8LCy9LCwPa29uDgwkbywoLW8NLm4oHQ1vLAwMLCwMKG8svCwsDi0sLG9vbw17DGssb4yMjIwPbgstnA9vLK2tra2trK2trK2srSwsbw5ujA8sD28tLS0MD2ssb4yMjA9uboyPj4yMj4yPj4yPHCyPHywsLA9v7n9ub34PiAzr6+tv+2sPb28sLA4sLCwobw4sKO/v7+/v738sDP9vjIyMnA57bkcgnQ1/DWsPD4+Pj4+Pj4+Pj4+Pj4+PHw8Pj4+Pjx8P"
+}

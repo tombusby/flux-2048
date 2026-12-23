@@ -2,7 +2,22 @@
 (()=>{
   const $=id=>document.getElementById(id);
   const num=n=>n.toLocaleString('en-US');
-  const recordings={relay:'relay-4010000979',expert:'full-4000000082',random:'full-4000000127'};
+  const recordings={relay:'relay-4010000979',expert:'full-4000000082',random:'full-4000000127',
+    far:'snake-far',drift:'snake-drift',loss:'snake-loss'};
+  // Two players finishing the full snake from a late board. Links go to #snake and so on.
+  const links={snake:'far','snake-drift':'drift','snake-loss':'loss'};
+  // Cells in the zigzag order of the finished board, under all eight symmetries.
+  const zigzag=[0,1,2,3,7,6,5,4,8,9,10,11,15,14,13,12];
+  const paths=Array.from({length:8},(_,k)=>zigzag.map(p=>{
+    let x=p%4,y=p>>2;
+    if(k&1) [x,y]=[y,x];
+    return (k&2?3-x:x)+4*(k&4?3-y:y);
+  }));
+  // How many tiles from 131,072 down are in their final place.
+  const placed=b=>Math.max(...paths.map(p=>{
+    const n=p.findIndex((c,i)=>b[c]!==17-i);
+    return n<0?16:n;
+  }));
   const models={
     relay:['Switch at 8,192','Both six-cell players · up to 394 MB on first load.'],
     expert:['Specialist from opening','Trained on GPU with a survival bonus, then settled in small steps · up to 229 MB on first load.'],
@@ -15,7 +30,8 @@
   const tuned=()=>['expert','compact'].includes($('model').value);
   const holes=()=>tuned()?5:3,mix=()=>tuned()?.5:1;
   const featured={expert:1500000037,compact:4294900463};
-  let mode,worker,loaded,tape,frame,pending=false,running=false,revision=0,timer,deadline;
+  const watchHelp='Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.';
+  let mode,worker,loaded,tape,late=null,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
   function controls(){
@@ -30,16 +46,25 @@
   function draw(s){
     frame=s;
     paintBoard($('board'),s);
-    const peak=Math.max(...s.board),late=peak>=13;
+    const peak=Math.max(...s.board),switched=late?s.moves>=late.handover:peak>=13;
     for(const key of ['score','attempts','undos']) $(key).textContent=num(s[key]);
     $('peak').textContent='Peak '+num(2**peak);
     $('event').textContent=s.over?'Game over':s.moves?'Move '+num(s.moves)+' · '+Flux.directions[s.direction]+
       (s.retries?' · '+s.retries+(s.retries===1?' retry':' retries')+' → '+(2**s.board[s.added]):''):'Opening board';
-    $('first').hidden=$('roles').querySelector('b').hidden=!relay();
-    $('first').classList.toggle('active',!late);
-    $('second').textContent=mode==='gpu'?'GPU student':'Specialist';
-    $('second').classList.toggle('active',!relay() || late);
-    $('handoff').textContent=relay()?(late?'The specialist took over at 8,192.':'The generalist plays until 8,192.'):
+    if(late){
+      const cells=placed(s.board);
+      $('peak').textContent=cells+' of 16 in place';
+      if(!s.moves) $('event').textContent='Late board, before the first move';
+      if(s.over) $('event').textContent=late.result==='win'?'Full snake complete':'Game over · no legal slide left';
+    }
+    $('scoreLabel').textContent=late?'Points gained':'Score';
+    $('first').hidden=$('roles').querySelector('b').hidden=!relay() && !late;
+    $('first').classList.toggle('active',!switched);
+    $('first').textContent=late?'Approach player':'Generalist';
+    $('second').textContent=late?'Finisher':mode==='gpu'?'GPU student':'Specialist';
+    $('second').classList.toggle('active',late?switched:!relay() || switched);
+    $('handoff').textContent=late?(switched?'The finisher took over at move '+num(late.handover)+'.':
+      'The approach player hands over at move '+num(late.handover)+', once the seven largest tiles are in place with 128 or more next.'):relay()?(switched?'The specialist took over at 8,192.':'The generalist plays until 8,192.'):
       mode==='gpu'?'Distilled from the specialist. Plays on your device.':'The specialist plays from the opening.';
     if(replay()) $('seek').value=s.moves;
     if(s.over) running=false;
@@ -58,9 +83,11 @@
       worker.postMessage(steps<0?{undo:true}:{steps,direction});
     }
   }
+  // Slow finish: brisk to begin with, then slow enough to follow the last merges.
+  const pace=()=>$('speed').value==='auto'?(tape.length-frame.moves>60?25:5):+$('speed').value;
   function tick(){
     if(!running) return;
-    const rate=+$('speed').value,now=performance.now();
+    const rate=pace(),now=performance.now();
     if(!pending && now>=deadline){
       const count=Math.max(1,Math.round(rate/40));
       step(count);
@@ -80,7 +107,7 @@
     revision++;
     pause();
     worker?.terminate();
-    worker=loaded=tape=null;
+    worker=loaded=tape=late=null;
     pending=false;
     $('notice').textContent='';
     draw({...Flux.start(Summit.random(+$('seed').value),false),attempts:0,undos:0});
@@ -94,9 +121,43 @@
     $('start').disabled=false;
     controls();
   }
+  function jump(name,n,note='Move '+num(n)){
+    const b=document.createElement('button'),small=document.createElement('span');
+    b.textContent=name;
+    small.textContent=note;
+    b.appendChild(small);
+    b.onclick=()=>{pause();draw(tape.seek(n));};
+    $('jumps').append(b);
+    return b;
+  }
+  function snakeGame(record){
+    late=record;
+    const won=record.result==='win',left=262140-tape.seek(0).board.reduce((a,v)=>a+(v?2**v:0),0);
+    // Random tiles add 2.2 a move on average.
+    const togo=num(Math.round(left/22)*10);
+    $('provenance').textContent='Seed '+record.source+' · '+num(record.keptMoves)+' moves · '+num(record.undos)+' undos · '+(won?'won':'lost');
+    $('about').textContent='A recording, not a player you can run. It starts from a late board, not an empty one. The board comes from '+
+      (record.group==='drift'?'a planned game (a program chose its tiles), then 40 turns with random tiles':'a planned game, where a program chose the tiles')+
+      '. About '+togo+' moves remained. From there tiles are random, and only the latest move can be undone, to redraw its tile, sometimes several times in a row. '+
+      'Over all the late boards tested, these two players finish about half their games: 49.6% from planned boards and 44.8% after 40 random turns. '+
+      'From this board they won '+record.boardWins+' of '+record.boardGames+'. '+
+      'They are not playable on the site yet, and no player here has done this from an ordinary start.';
+    $('about').hidden=false;
+    jump('Start',0,'Late board');
+    jump('Handover',record.handover);
+    jump('Last 60 moves',tape.length-60);
+    jump(won?'Finish':'Game over',tape.length).classList.add('highlight');
+    draw(tape.seek(0));
+  }
   async function recording(){
     reset();
-    const key=$('record').value,id=revision;
+    const key=$('record').value,id=revision,snake=Object.values(links).includes(key);
+    const auto=$('speed').querySelector('[value=auto]');
+    auto.hidden=auto.disabled=!snake;
+    if(snake) $('speed').value='auto';
+    else if(!+$('speed').value) $('speed').value=5;
+    $('about').hidden=true;
+    $('help').textContent=snake?'Press Play. The last 60 moves run slowly unless you choose a speed. Moves, spawns and undos are recorded.':watchHelp;
     $('jumps').replaceChildren();
     $('provenance').textContent='Loading game…';
     pending=true;
@@ -107,16 +168,12 @@
       tape=Summit.tape(record);
       pending=false;
       $('seek').max=tape.length;
+      if(record.late) return snakeGame(record);
       $('provenance').textContent='Seed '+record.source+' · '+(record.policy===7?'Random 90/10 redraws':'Assisted recovery')+' · '+num(record.undos)+' undos';
       for(const rank of [0,13,14,15,16,17]){
         const n=rank===0?0:rank===17?tape.length:tape.first[rank];
-        const b=document.createElement('button'),small=document.createElement('span');
-        b.textContent=rank===0?'Opening':rank===17?'Finish':num(2**rank);
-        small.textContent=rank===13 && relay()?'Handoff':'Move '+num(n);
-        b.appendChild(small);
-        b.classList.toggle('highlight',rank===16);
-        b.onclick=()=>{pause();draw(tape.seek(n));};
-        $('jumps').append(b);
+        jump(rank===0?'Opening':rank===17?'Finish':num(2**rank),n,rank===13 && relay()?'Handoff':undefined)
+          .classList.toggle('highlight',rank===16);
       }
       draw(tape.seek(tape.first[16]-1));
     }catch(error){if(id===revision) fail(error.message);}
@@ -180,7 +237,7 @@
     $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
     $('back').textContent=replay()?'Back':'Undo';
     $('speed').value=replay()?5:key==='gpu'?500:100;
-    $('help').textContent=replay()?'Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.':
+    $('help').textContent=replay()?watchHelp:
       'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
     $('seed').value=featured[key==='gpu'?'compact':'expert'];
@@ -200,7 +257,13 @@
   $('model').onchange=setup;
   $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
-  const route=()=>tab(['live','gpu'].includes(location.hash.slice(1))?location.hash.slice(1):'watch');
+  function route(){
+    const key=location.hash.slice(1);
+    if(!links[key]) return tab(['live','gpu'].includes(key)?key:'watch');
+    $('record').value=links[key];
+    if(mode==='watch') recording();
+    else tab('watch');
+  }
   for(const key of ['watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key;};
   window.addEventListener('hashchange',route);
   function manual(d){

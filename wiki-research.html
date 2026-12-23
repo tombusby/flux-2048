@@ -10,7 +10,7 @@
 <body>
 <header class="top"><div><a class="brand" href="wiki.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Wiki</span></a><a href="index.html">Game</a><a href="experts.html">Experts</a><a href="changelog.html">Changelog</a></div></header>
 <div class="shell">
-<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-research.html" aria-current="page">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
+<nav aria-label="Wiki pages"><ol><li><a href="wiki.html">Overview</a></li><li><a href="wiki-game.html">The game and undo</a></li><li><a href="wiki-decisions.html">How a player decides</a></li><li><a href="wiki-tables.html">Lookup-table players</a></li><li><a href="wiki-neural.html">Neural net players</a></li><li><a href="wiki-training.html">Training</a></li><li><a href="wiki-compact.html">The 5 MB player</a></li><li><a href="wiki-results.html">Results</a></li><li><a href="wiki-failures.html">What didn’t work</a></li><li><a href="wiki-limits.html">Are we near the limit?</a></li><li><a href="wiki-story.html">The story so far</a></li><li><a href="wiki-research.html" aria-current="page">Research</a></li><li><a href="wiki-testing.html">How we test</a></li></ol></nav>
 <main>
 
 <h1>Where could the next breakthrough come from?</h1>
@@ -25,7 +25,7 @@
 <h2>How we would choose the next study</h2>
 <ol><li>Start with 00. If replaying the same board usually saves the game, measure the value of changing the move versus changing the draw. Prioritise 06 when optional redraws matter. If survival is already poor far upstream, move the collection window earlier for 01 and 08.</li><li>Run 05's inexpensive collision audit on the same development traces. Start 01 with the measured bottleneck. If bounded search struggles, 02 can use paired rollouts independently.</li><li>Build 03 as the independent architecture track even if the solver fails. Select one reproducible training baseline before adding 04, 07 or 09. Test one change at a time.</li><li>Escalate training only after a pilot meets its local criterion. A research tool may be useful for labels even if too slow for deployment. Hold a separate review before scaling or combining winners.</li></ol>
 <p>Read the <a href="wiki-research-protocol.html">shared evaluation protocol</a> for scoring, controls and the evidence required to advance a player.</p>
-<div class="next"><span><a href="wiki-limits.html">← Are we near the limit?</a></span><span><a href="wiki-research-00-diagnosis.html">Locate the losses →</a></span></div>
+<div class="next"><span><a href="wiki-story.html">← The story so far</a></span><span><a href="wiki-research-00-diagnosis.html">Locate the losses →</a></span></div>
 </main>
 </div>
 <script src="wiki.js"></script>

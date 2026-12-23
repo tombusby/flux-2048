@@ -31,10 +31,12 @@
   const holes=()=>tuned()?5:3,mix=()=>tuned()?.5:1;
   const featured={expert:1500000037,compact:4294900463};
   const watchHelp='Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.';
+  const whole=()=>mode==='full';
   let mode,worker,loaded,tape,late=null,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
   function controls(){
+    if(whole()) return FullGame.controls(running,pending);
     const active=!!frame && (replay()?!!tape:!!loaded);
     $('play').disabled=!active || frame.over;
     $('play').textContent=running?'Pause':'Play';
@@ -46,6 +48,11 @@
   function draw(s){
     frame=s;
     paintBoard($('board'),s);
+    if(whole()){
+      if(s.over) running=false;
+      FullGame.draw(s);
+      return controls();
+    }
     const peak=Math.max(...s.board),switched=late?s.moves>=late.handover:peak>=13;
     for(const key of ['score','attempts','undos']) $(key).textContent=num(s[key]);
     $('peak').textContent='Peak '+num(2**peak);
@@ -78,7 +85,11 @@
   function step(steps=1,direction){
     if(pending || !frame) return;
     if(replay()) draw(tape.seek(frame.moves+steps));
-    else if(loaded){
+    else if(whole()){
+      if(!FullGame.ready() || steps<0) return;
+      pending=true;
+      FullGame.step(steps);
+    }else if(loaded){
       pending=true;
       worker.postMessage(steps<0?{undo:true}:{steps,direction});
     }
@@ -106,6 +117,7 @@
   function reset(){
     revision++;
     pause();
+    FullGame.stop();
     worker?.terminate();
     worker=loaded=tape=late=null;
     pending=false;
@@ -231,8 +243,10 @@
   function tab(key){
     if(mode===key) return;
     mode=key;
-    for(const id of ['watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
-    $('interactive').hidden=replay();
+    for(const id of ['full','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
+    $('interactive').hidden=replay() || whole();
+    $('relay').hidden=!whole();
+    $('roles').hidden=$('handoff').hidden=$('back').hidden=whole();
     $('recorded').hidden=$('seek').hidden=!replay();
     $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
     $('back').textContent=replay()?'Back':'Undo';
@@ -240,6 +254,16 @@
     $('help').textContent=replay()?watchHelp:
       'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
+    if(whole()){
+      reset();
+      return FullGame.open({
+        frame:s=>{pending=false;draw(s);},
+        play:()=>{if(!running) play();},
+        pause,
+        busy:value=>{pending=value;controls();},
+        notice:text=>{$('notice').textContent=text;}
+      });
+    }
     $('seed').value=featured[key==='gpu'?'compact':'expert'];
     $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['expert','relay']).map(id=>new Option(models[id][0],id)));
     setup();
@@ -259,12 +283,12 @@
   $('record').onchange=recording;
   function route(){
     const key=location.hash.slice(1);
-    if(!links[key]) return tab(['live','gpu'].includes(key)?key:'watch');
+    if(!links[key]) return tab(['full','live','gpu'].includes(key)?key:'watch');
     $('record').value=links[key];
     if(mode==='watch') recording();
     else tab('watch');
   }
-  for(const key of ['watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key;};
+  for(const key of ['full','watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key;};
   window.addEventListener('hashchange',route);
   function manual(d){
     if(!loaded || replay()) return;

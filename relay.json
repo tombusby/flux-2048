@@ -1,0 +1,316 @@
+{
+ "players": [
+  {
+   "name": "anneal",
+   "title": "Anneal",
+   "about": "Plays for points from the empty board. The same weights as the specialist under Live experts.",
+   "weights": "summit.json",
+   "scoring": "points",
+   "retries": 3,
+   "filter": false,
+   "worth": false,
+   "goal": {
+    "mass": 126976
+   }
+  },
+  {
+   "name": "stage-4096",
+   "title": "4,096 player",
+   "about": "Makes the 131,072 if it can, and then rebuilds the row down to a 4,096.",
+   "sha256": "9c2f4293dd5568618c2bb9cedecb773945c019802d435417f5c4a25186652a18",
+   "scoring": "win",
+   "retries": 12,
+   "filter": true,
+   "worth": true,
+   "goal": {
+    "cells": 6,
+    "next": 128
+   },
+   "entries": 17842649,
+   "bytes": 64572758,
+   "parts": [
+    {
+     "key": "masks",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-513832b0e39cb95e.bin",
+     "sha": "513832b0e39cb95e92baa561238c58e6ea1337bf02b07b7d43656ad6f152d3a6",
+     "bytes": 2349377
+    },
+    {
+     "key": "masks",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-de2a2f7efbf71a61.bin",
+     "sha": "de2a2f7efbf71a61147879360184f679d90f4e26a2749fc1dddb4db5668eafab",
+     "bytes": 2281380
+    },
+    {
+     "key": "masks",
+     "offset": 6291456,
+     "count": 2211600,
+     "name": "relay-eb85aaad1684efb3.bin",
+     "sha": "eb85aaad1684efb39642035e673346e32b1884f8477a72bf7d53045e24d35d2f",
+     "bytes": 1550035
+    },
+    {
+     "key": "values",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-3b9bd5cdabf15c8c.bin",
+     "sha": "3b9bd5cdabf15c8c4944481bbe77baf63f83e36aa344a248def1b67e066799a5",
+     "bytes": 10308482
+    },
+    {
+     "key": "values",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-32cdba8a335e4ec5.bin",
+     "sha": "32cdba8a335e4ec50de94ead34408f32c174266f0fa5cb87a56dd0664502d4bb",
+     "bytes": 10285398
+    },
+    {
+     "key": "values",
+     "offset": 6291456,
+     "count": 3145728,
+     "name": "relay-6a2ffc42d580aa92.bin",
+     "sha": "6a2ffc42d580aa9211b547f3d3cebf154e1d174578297534af658f3d887cd751",
+     "bytes": 10298662
+    },
+    {
+     "key": "values",
+     "offset": 9437184,
+     "count": 3145728,
+     "name": "relay-740837eb995bf635.bin",
+     "sha": "740837eb995bf635e0030f04861151c03e05195a023865fdee7c185d048c629a",
+     "bytes": 10295722
+    },
+    {
+     "key": "values",
+     "offset": 12582912,
+     "count": 3145728,
+     "name": "relay-5d62524456e4e64c.bin",
+     "sha": "5d62524456e4e64ccf66f893ebd4b19541bef928e7700bcb2a7a4ad01c2c4e34",
+     "bytes": 10256406
+    },
+    {
+     "key": "values",
+     "offset": 15728640,
+     "count": 2114009,
+     "name": "relay-f28f83cff96656cd.bin",
+     "sha": "f28f83cff96656cd03f9d55cfb297dfcd7b052ccc2f746885c4a673816a11581",
+     "bytes": 6947296
+    }
+   ]
+  },
+  {
+   "name": "extended",
+   "title": "2,048 player",
+   "about": "Adds the 2,048, so that the seven largest tiles are in place.",
+   "sha256": "eac84f1ef7bbe629d0ec028b3486f85c03d9fce0f6906f37739fe616433deb4f",
+   "scoring": "win",
+   "retries": 12,
+   "filter": true,
+   "worth": false,
+   "goal": {
+    "cells": 7,
+    "next": 128
+   },
+   "entries": 17758629,
+   "bytes": 64274163,
+   "parts": [
+    {
+     "key": "masks",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-aa86041cad641200.bin",
+     "sha": "aa86041cad64120007dfed8e9bc06750bbccbd64e0ba5b8cd7b4b830c54c44df",
+     "bytes": 2351158
+    },
+    {
+     "key": "masks",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-2943a94f84278e20.bin",
+     "sha": "2943a94f84278e2043a89b65f10faa39675e19537c678b5fe5114eff65739e11",
+     "bytes": 2276864
+    },
+    {
+     "key": "masks",
+     "offset": 6291456,
+     "count": 2211600,
+     "name": "relay-96600c61b7cd527a.bin",
+     "sha": "96600c61b7cd527a18d19a89171bf55f24bf5d3a92d35e966f0fbc0e299ccbff",
+     "bytes": 1550195
+    },
+    {
+     "key": "values",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-b37ec4c2066ea08e.bin",
+     "sha": "b37ec4c2066ea08e737280d315cd31ae3e134ab05eb291a5b35c033a29f1aecc",
+     "bytes": 10307444
+    },
+    {
+     "key": "values",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-38b817d3b13df53d.bin",
+     "sha": "38b817d3b13df53d0ce141a8558a67a28f310dfeb0665b408dfd9c4fc41b798a",
+     "bytes": 10284567
+    },
+    {
+     "key": "values",
+     "offset": 6291456,
+     "count": 3145728,
+     "name": "relay-3af0da54fc581ef8.bin",
+     "sha": "3af0da54fc581ef8e7b22ef768e5b5fc969b2c1372fe1ba550f606088a69eb7a",
+     "bytes": 10290754
+    },
+    {
+     "key": "values",
+     "offset": 9437184,
+     "count": 3145728,
+     "name": "relay-45727a07b6ebfda5.bin",
+     "sha": "45727a07b6ebfda5040b7335e5d24154f83f7c3aafbfedbaf2c489b4927447fe",
+     "bytes": 10286584
+    },
+    {
+     "key": "values",
+     "offset": 12582912,
+     "count": 3145728,
+     "name": "relay-f77b5c56c1604559.bin",
+     "sha": "f77b5c56c16045593b07879dd53e3fb97a02e1cf934883ef5aaf929c79de4c8e",
+     "bytes": 10254249
+    },
+    {
+     "key": "values",
+     "offset": 15728640,
+     "count": 2029989,
+     "name": "relay-d101bd27880ae652.bin",
+     "sha": "d101bd27880ae6520c010e4c74ff2537f7530b41dd03af861800ef7c2dbe9cea",
+     "bytes": 6672348
+    }
+   ]
+  },
+  {
+   "name": "finisher",
+   "title": "Finisher",
+   "about": "Fills the rest, down to 8 and 4.",
+   "sha256": "9c2fabb5cc805f999ea4367e22672808aa4d883442e2e71a157ede45bdbdef74",
+   "scoring": "win",
+   "retries": 12,
+   "filter": true,
+   "worth": false,
+   "goal": null,
+   "entries": 29738155,
+   "bytes": 102529413,
+   "parts": [
+    {
+     "key": "masks",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-704a2617abcdcc4e.bin",
+     "sha": "704a2617abcdcc4e371a2c82070200b47815e00ddbdf87be8c7fd87fd4c55c90",
+     "bytes": 2352390
+    },
+    {
+     "key": "masks",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-9b1f3c4a13a87bb5.bin",
+     "sha": "9b1f3c4a13a87bb5949bc1878ef580a59256aa1d38f1539982e67575d5abdabc",
+     "bytes": 2383795
+    },
+    {
+     "key": "masks",
+     "offset": 6291456,
+     "count": 2211600,
+     "name": "relay-dbe38c68efe5377b.bin",
+     "sha": "dbe38c68efe5377b3e9faa4e4afc8b34a02d40fe300d5e0ad5f436bce06d47ab",
+     "bytes": 1627560
+    },
+    {
+     "key": "values",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-801232c744aa6cfb.bin",
+     "sha": "801232c744aa6cfbcc3fd7b2ea440be1b1b44bacb0dafa432f95c233e5be1637",
+     "bytes": 10167264
+    },
+    {
+     "key": "values",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-499a1883475026ad.bin",
+     "sha": "499a1883475026ad1eb0fdcf7cfd03e19b446727eef182c4d6957cf6e38cdbd0",
+     "bytes": 10228364
+    },
+    {
+     "key": "values",
+     "offset": 6291456,
+     "count": 3145728,
+     "name": "relay-4e7371ca5ebd72d0.bin",
+     "sha": "4e7371ca5ebd72d0cce46e1b6bc77c42f0c49ee1abe6afb574529d915da3172b",
+     "bytes": 10239710
+    },
+    {
+     "key": "values",
+     "offset": 9437184,
+     "count": 3145728,
+     "name": "relay-6b64ea22d4c73129.bin",
+     "sha": "6b64ea22d4c731298dc0f007d02d8e06fb3fe1d28d93fed97570d1436f4fe633",
+     "bytes": 10277954
+    },
+    {
+     "key": "values",
+     "offset": 12582912,
+     "count": 3145728,
+     "name": "relay-f87082cc7d58b6bf.bin",
+     "sha": "f87082cc7d58b6bfc3804a0a05e649024e4e6b27e20aaf28af0e8453b70c172c",
+     "bytes": 10046311
+    },
+    {
+     "key": "values",
+     "offset": 15728640,
+     "count": 3145728,
+     "name": "relay-197fe089289da653.bin",
+     "sha": "197fe089289da653e049a3f099e14492a7056209eb4af48c21da57f24f18dc4a",
+     "bytes": 10097903
+    },
+    {
+     "key": "values",
+     "offset": 18874368,
+     "count": 3145728,
+     "name": "relay-cd8bc4c3da8cc6c5.bin",
+     "sha": "cd8bc4c3da8cc6c5e379e2bebc39f5e52e34a7da035da96451669502c0b4554b",
+     "bytes": 10210933
+    },
+    {
+     "key": "values",
+     "offset": 22020096,
+     "count": 3145728,
+     "name": "relay-db73f794748c10a5.bin",
+     "sha": "db73f794748c10a58307a9155d6ba9e9403cf200a772db9702f18f8e6208dc3c",
+     "bytes": 10122934
+    },
+    {
+     "key": "values",
+     "offset": 25165824,
+     "count": 3145728,
+     "name": "relay-662f2672c6cff9a7.bin",
+     "sha": "662f2672c6cff9a755d052865c5e84f8a2a8c8604ddc7c6d0259b50f4340a22a",
+     "bytes": 10142825
+    },
+    {
+     "key": "values",
+     "offset": 28311552,
+     "count": 1426603,
+     "name": "relay-fef6ca66b731bce7.bin",
+     "sha": "fef6ca66b731bce725be8fe26d4874578179e24d6cbefce010821f3688fd32e3",
+     "bytes": 4631470
+    }
+   ]
+  }
+ ]
+}

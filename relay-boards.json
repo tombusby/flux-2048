@@ -1,17 +1,17 @@
 {
  "rates": {
-  "games": 300,
+  "games": 1500,
   "reached": [
    {
-    "count": 200,
+    "count": 911,
     "text": "made a 65,536"
    },
    {
-    "count": 17,
+    "count": 161,
     "text": "reached the second player"
    },
    {
-    "count": 4,
+    "count": 76,
     "text": "made a 131,072"
    },
    {
@@ -110,7 +110,7 @@
     0,
     0
    ],
-   "wins": 416,
+   "wins": 553,
    "games": 3072
   },
   {
@@ -133,7 +133,7 @@
     0,
     0
    ],
-   "wins": 87,
+   "wins": 364,
    "games": 3072
   }
  ]

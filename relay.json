@@ -10,13 +10,200 @@
    "filter": false,
    "worth": false,
    "goal": {
-    "mass": 126976
+    "mass": 122880
    }
+  },
+  {
+   "name": "climb",
+   "title": "131,072 player",
+   "about": "Merges everything into the first 131,072.",
+   "sha256": "0595c3913f8209a27d2d8ec5b8b40c99d2fb26c411bb3571216e6fd33ba8d551",
+   "scoring": "win",
+   "retries": 12,
+   "filter": true,
+   "worth": true,
+   "goal": {
+    "tile": 131072
+   },
+   "entries": 19812360,
+   "bytes": 71480242,
+   "parts": [
+    {
+     "key": "masks",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-23a0fd2c318e940c.bin",
+     "sha": "23a0fd2c318e940cf571becf85dcf0e64f4442b096df6aa6efb5908bad34631c",
+     "bytes": 2486851
+    },
+    {
+     "key": "masks",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-ae3e9518a159a887.bin",
+     "sha": "ae3e9518a159a887a5f4d5c712ff83203de0eef218c27a8a5463d9d588608e1c",
+     "bytes": 2485854
+    },
+    {
+     "key": "masks",
+     "offset": 6291456,
+     "count": 2211600,
+     "name": "relay-374d1c8990068277.bin",
+     "sha": "374d1c8990068277f3eca367e97484fe8408d7f3d1b30c034a744a6097cb2f56",
+     "bytes": 1647045
+    },
+    {
+     "key": "values",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-2117595ffac96355.bin",
+     "sha": "2117595ffac9635532f7ea7c33aeb399e56bb543feefbbcd45dbd5f5ac3a3826",
+     "bytes": 10315921
+    },
+    {
+     "key": "values",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-aa3f8ccb4dd2ddd2.bin",
+     "sha": "aa3f8ccb4dd2ddd298a09e706baad38dfbec61109b821d1ceda9e365aa044535",
+     "bytes": 10299085
+    },
+    {
+     "key": "values",
+     "offset": 6291456,
+     "count": 3145728,
+     "name": "relay-8bc149a7b98dea90.bin",
+     "sha": "8bc149a7b98dea90d18d013840ec8bfdd61ffd1dc7179ffd7317c492eda759f2",
+     "bytes": 10327493
+    },
+    {
+     "key": "values",
+     "offset": 9437184,
+     "count": 3145728,
+     "name": "relay-2e88037f63190657.bin",
+     "sha": "2e88037f631906573b9e5f208a36878e964ae28bb603794e43f2c2a12c4a12d6",
+     "bytes": 10254498
+    },
+    {
+     "key": "values",
+     "offset": 12582912,
+     "count": 3145728,
+     "name": "relay-8e5b296226d08eec.bin",
+     "sha": "8e5b296226d08eecb78747023c53cd1a5fabe89202d56799cc3fcd0731af0510",
+     "bytes": 10338142
+    },
+    {
+     "key": "values",
+     "offset": 15728640,
+     "count": 3145728,
+     "name": "relay-08d8c88958bee5a2.bin",
+     "sha": "08d8c88958bee5a27cb1c8af3b35bf752610131d6f5a69317cad8bbad645d7a2",
+     "bytes": 10238361
+    },
+    {
+     "key": "values",
+     "offset": 18874368,
+     "count": 937992,
+     "name": "relay-b8b0c4603e26b5cb.bin",
+     "sha": "b8b0c4603e26b5cb9d3f789cdd57a6870fd9ba9a285454afab7d98936961b702",
+     "bytes": 3086992
+    }
+   ]
+  },
+  {
+   "name": "stage-8192",
+   "title": "8,192 player",
+   "about": "Rebuilds the row below the 131,072, down to an 8,192.",
+   "sha256": "43d2f2165ce3a9416ebaa2beaf75de41a92a133c48dd6c73e1b127cf6cf44b7b",
+   "scoring": "win",
+   "retries": 12,
+   "filter": true,
+   "worth": true,
+   "goal": {
+    "cells": 5,
+    "next": 32
+   },
+   "entries": 18495818,
+   "bytes": 66850199,
+   "parts": [
+    {
+     "key": "masks",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-ff8f98b7eab7372c.bin",
+     "sha": "ff8f98b7eab7372c16615071c59fb4b003579bddff48f9fbeca5ae701f400e37",
+     "bytes": 2378916
+    },
+    {
+     "key": "masks",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-73e11e23cb2a8248.bin",
+     "sha": "73e11e23cb2a8248536c7b6ed236fd6035b9030e095e6334b0ac6de332b3a35a",
+     "bytes": 2336886
+    },
+    {
+     "key": "masks",
+     "offset": 6291456,
+     "count": 2211600,
+     "name": "relay-d950354c594a9bf9.bin",
+     "sha": "d950354c594a9bf9c52c48bda4dc2daec1d975b384b25a97087c03734b27b51a",
+     "bytes": 1573386
+    },
+    {
+     "key": "values",
+     "offset": 0,
+     "count": 3145728,
+     "name": "relay-c6593117e4b96905.bin",
+     "sha": "c6593117e4b969059a63851e5ecb4b8cc742e9c094a9c43e92b9f638b6673079",
+     "bytes": 10312230
+    },
+    {
+     "key": "values",
+     "offset": 3145728,
+     "count": 3145728,
+     "name": "relay-bc9f2c17db1bcc0f.bin",
+     "sha": "bc9f2c17db1bcc0fd9bc6894e12ff4ef851b9f511b79e6e7eaea9bca240cdb07",
+     "bytes": 10290003
+    },
+    {
+     "key": "values",
+     "offset": 6291456,
+     "count": 3145728,
+     "name": "relay-802ac0de53ec7c61.bin",
+     "sha": "802ac0de53ec7c6124156446b9e9a2370c30daa708a8935cf84ff046121bacd5",
+     "bytes": 10307312
+    },
+    {
+     "key": "values",
+     "offset": 9437184,
+     "count": 3145728,
+     "name": "relay-23ade4af5820ce70.bin",
+     "sha": "23ade4af5820ce70ec9cb637555d35ed92eb2b91dd407aab385120aee01f7918",
+     "bytes": 10285968
+    },
+    {
+     "key": "values",
+     "offset": 12582912,
+     "count": 3145728,
+     "name": "relay-8abe771211f24d86.bin",
+     "sha": "8abe771211f24d8637c561bc99881a6a0e6f93b7d0b874262178751437bbfaf5",
+     "bytes": 10306963
+    },
+    {
+     "key": "values",
+     "offset": 15728640,
+     "count": 2767178,
+     "name": "relay-856832300278b2b6.bin",
+     "sha": "856832300278b2b6d1efe6ceb7be84be7819c28c858b5aacd4baff9b4dec24a6",
+     "bytes": 9058535
+    }
+   ]
   },
   {
    "name": "stage-4096",
    "title": "4,096 player",
-   "about": "Makes the 131,072 if it can, and then rebuilds the row down to a 4,096.",
+   "about": "Adds the 4,096, so that the six largest tiles are in place.",
    "sha256": "9c2f4293dd5568618c2bb9cedecb773945c019802d435417f5c4a25186652a18",
    "scoring": "win",
    "retries": 12,

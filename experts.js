@@ -293,14 +293,14 @@
   $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
   function route(){
-    const key=location.hash.slice(1),win=/^wins(?:-(\d+))?$/.exec(key);
-    if(win){ // #wins-1 opens the recording of game 1
-      const game=win[1]&&+win[1];
+    const key=location.hash.slice(1),win=/^wins(?:-([\w-]+))?$/.exec(key);
+    if(win || !key || !links[key] && !['full','watch','live','gpu'].includes(key)){ // #wins-door-2 opens win-door-2.json
+      const game=win?.[1];
       if(!won()) tab('wins',game);
       else if(game!==undefined) Wins.open(game);
       return;
     }
-    if(!links[key]) return tab(['full','live','gpu'].includes(key)?key:'watch');
+    if(!links[key]) return tab(key);
     $('record').value=links[key];
     if(mode==='watch') recording();
     else tab('watch');

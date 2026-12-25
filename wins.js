@@ -4,10 +4,18 @@
 const Wins=(()=>{
   const $=id=>document.getElementById(id);
   const num=n=>n.toLocaleString('en-US');
-  const games=[0,1,3]; // the first three wins of the 500 games
+  // The first three wins of the present player, by game number, and the first win of the one before it.
+  const games={'door-0':['Win 1 · game 1 of 300'],'door-2':['Win 2 · game 3 of 300'],'door-3':['Win 3 · game 4 of 300'],
+    '0':['Game 1 of 500']};
+  const first='door-0',earlier='0';
+  const players={ // button, line below it
+    tables:['first','The tables are playing: little room, and every position worked out in advance.'],
+    values:['third','Tidier is playing: some room, and it steers towards a board the tables can take over.'],
+    anneal:['second','Anneal is playing: it plays when there is most room, or when the others see no good move.']
+  };
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   const kept=new Map();
-  let tape,record,frame,running=false,visit=0,exact=0,last=0,painted=0,tick=0;
+  let tape,record,shown,frame,running=false,visit=0,exact=0,last=0,painted=0,tick=0;
   const rate=()=>$('pace').value!=='minute'?+$('pace').value:
     tape.length-exact>40?tape.length/57:12; // the last few merges slowly enough to follow
   function controls(){
@@ -35,16 +43,14 @@ const Wins=(()=>{
     const mark=quick?'':frame.kind;
     $('board').classList.toggle('undoing',mark==='undo');
     if(mark==='try') $('board').children[frame.added].classList.add('doomed');
-    const peak=num(2**Math.max(...frame.board)),tables=frame.player==='tables';
+    const peak=num(2**Math.max(...frame.board)),who=players[frame.player];
     $('score').textContent=num(frame.score);
     $('attempts').textContent=num(frame.at);
     $('undos').textContent=num(frame.undos);
     $('peak').textContent='Peak '+peak;
     $('event').textContent=caption(frame).replace('  ',' ');
-    $('first').classList.toggle('active',tables);
-    $('second').classList.toggle('active',!tables);
-    $('handoff').textContent=tables?'The tables are playing: little room, and every position worked out in advance.':
-      'Anneal is playing: more room, and a player that learned from practice.';
+    for(const [id] of Object.values(players)) $(id).classList.toggle('active',id===who[0]);
+    $('handoff').textContent=who[1];
     $('seek').value=frame.step;
     $('back').disabled=!frame.step;
     $('seek').setAttribute('aria-valuetext','Move '+num(frame.moves)+' of '+num(record.moves)+', largest tile '+peak);
@@ -96,9 +102,11 @@ const Wins=(()=>{
     return b;
   }
   function facts(){
-    const anneal={moves:record.moves-record.tables.moves,undos:record.undos-record.tables.undos};
+    const made=record.made ?? {tables:record.tables,
+      anneal:{moves:record.moves-record.tables.moves,undos:record.undos-record.tables.undos}};
+    const part=(name,p)=>name+' '+num(p.moves)+' with '+num(p.undos);
     $('winFacts').textContent='Game '+(record.game+1)+' of '+record.games+' · '+num(record.moves)+' moves · '+num(record.undos)+' undos. The tables made '+
-      num(record.tables.moves)+' of the moves with '+num(record.tables.undos)+' undos, anneal '+num(anneal.moves)+' with '+num(anneal.undos)+'.';
+      num(made.tables.moves)+' of the moves with '+num(made.tables.undos)+' undos, '+(made.values?part('Tidier',made.values)+', ':'')+part('anneal',made.anneal)+'.';
     const at=m=>'Move '+num(m.move),name=m=>num(2**m.goal.at(-1));
     $('winFirst').replaceChildren(jump('Opening',0,'Empty but for two tiles'),...tape.marks.slice(0,3).map(m=>jump('First '+name(m),m.step,at(m))));
     $('winAgain').replaceChildren(...tape.marks.slice(3).map(m=>jump(name(m)+' again',m.step,at(m))),
@@ -106,9 +114,11 @@ const Wins=(()=>{
     $('winAgain').lastChild.classList.add('highlight');
   }
   async function open(game){
-    if(!games.includes(game)) game=games.includes(+$('win').value)?+$('win').value:games[0];
+    if(/^\d+$/.test(game)) game=earlier; // links to the other two early recordings lead to the one that stayed
+    if(!games[game]) game=$('win').value||first;
     const id=++visit;
-    if(record?.game===game && tape) return;
+    if(shown===game && tape) return;
+    shown=game;
     stop();
     tape=null;
     $('win').value=game;
@@ -116,6 +126,7 @@ const Wins=(()=>{
     $('roles').querySelector('b').hidden=true;
     $('first').textContent='Tables';
     $('second').textContent='Anneal';
+    $('third').hidden=game===earlier;
     $('scoreLabel').textContent='Score';
     $('winFirst').replaceChildren();
     $('winAgain').replaceChildren();
@@ -146,12 +157,19 @@ const Wins=(()=>{
     stop();
     tape=null;
     $('board').classList.remove('undoing');
+    $('third').hidden=true;
     $('seek').removeAttribute('aria-valuetext');
   }
-  $('win').replaceChildren(...games.map((g,i)=>new Option('Win '+(i+1)+' · game '+(g+1)+' of 500',g)));
+  for(const [label,keys] of [['Present player, wins 91%',Object.keys(games).filter(k=>k!==earlier)],['Earlier player, wins 59%',[earlier]]]){
+    const group=document.createElement('optgroup');
+    group.label=label;
+    group.append(...keys.map(k=>new Option(games[k][0]+(k===earlier?' · earlier player':''),k)));
+    $('win').append(group);
+  }
+  $('win').value=first;
   $('win').onchange=()=>{
     history.replaceState(null,'','#wins-'+$('win').value);
-    open(+$('win').value);
+    open($('win').value);
   };
   $('nextUndo').onclick=()=>{
     const step=tape.undone(frame.step);

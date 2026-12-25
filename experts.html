@@ -14,8 +14,8 @@
   <span class="links"><a href="wiki.html">Wiki</a><a href="index.html">← Classic game</a></span>
 </header>
 <nav aria-label="Player mode">
-  <button id="full">Full game</button>
   <button id="wins">Full snakes</button>
+  <button id="full">Full game</button>
   <button id="watch">Replay</button>
   <button id="live">Live experts</button>
   <button id="gpu">GPU student</button>
@@ -50,7 +50,7 @@
 <aside>
   <div class="panel">
     <div class="row"><h2 id="heading">Expert replay</h2><small id="status">Paused</small></div>
-    <div id="roles" class="row"><span id="first">Generalist</span><b>→</b><span id="second">Specialist</span></div>
+    <div id="roles" class="row"><span id="first">Generalist</span><b>→</b><span id="third" hidden>Tidier</span><span id="second">Specialist</span></div>
     <p id="handoff"></p>
     <div id="recorded">
       <label>Recorded game<select id="record">
@@ -111,11 +111,12 @@
 <section id="winNotes" class="panel" hidden>
   <h2>What you are watching</h2>
   <div>
-  <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
-  <p><b>It doesn’t always win.</b> It filled the snake in 297 of 500 fresh games, about 59%. The other 203 were lost and are not shown here. These three are simply the first three wins in the order the games were numbered, a rule set before anyone looked at them.</p>
-  <p><b>Two players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. When there is more room, anneal plays. It learned from practice and is also the player that opens the <a href="experts.html#full">full game</a>.</p>
-  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. In won games that comes to about 8 undos per 100 moves. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
-  <p>More in <a href="wiki-story.html#snake">the story so far</a>.</p>
+  <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables plus two sets of learned values, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
+  <p><b>It wins most games, not all.</b> It filled the snake in 273 of 300 fresh games, 91%. The other 27 were lost and are not shown here. The three wins are simply the first three in the order the games were numbered, a rule set before anyone looked at them.</p>
+  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. It also opens the <a href="experts.html#full">full game</a>.</p>
+  <p><b>The earlier player</b> had no Tidier and won 297 of 500 games, 59%. The first of its wins is still in the list. The two players were tested on different starting boards, so this is not a game-by-game comparison.</p>
+  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. Won games take about 5 undos per 100 moves, where the earlier player took 8. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
+  <p>More in <a href="wiki-story.html#tidier">the story so far</a>.</p>
   </div>
 </section>
 <footer>Raw score counts accepted merges. Attempts count every slide, including those undone.</footer>

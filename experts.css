@@ -40,6 +40,8 @@ nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentCol
 #roles{background:#24243e;color:#b8b8cd;border-radius:14px;padding:8px;gap:6px;margin:18px 0 10px}
 #roles span{flex:1;border-radius:9px;padding:12px 0;text-align:center;font-size:14px;font-weight:650}
 #roles .active{background:#c9bfff;color:#2c255a}
+#third[hidden]{display:none}
+#roles #third.active{background:#ffd98a;color:#4b3500}
 #roles #second.active{background:#9befd8;color:#144d46}
 p,footer{font-size:14px;line-height:1.5;color:#585a71}
 label{display:block;font-weight:650;font-size:14px;margin:16px 0 9px}

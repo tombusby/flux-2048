@@ -30,13 +30,11 @@ nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentCol
 #stages .ended::before{background:#c2413b;border-color:#c2413b}
 #total{width:100%;height:9px;accent-color:var(--accent)}
 #totalText{font-variant-numeric:tabular-nums;font-weight:500}
-#skips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
-#skips button{padding:10px 8px;font-size:14px}
 #about{margin-top:12px;padding:12px 14px;background:#f4f3fc;border-radius:12px}
 #about[hidden]{display:none}
 #notice{overflow-wrap:anywhere}
 #seek{margin:18px 0 0;width:100%}
-#speed,#pace{width:auto;padding:10px;cursor:pointer;font-weight:600;font-size:14px}
+#speed,#pace,#rate{width:auto;padding:10px;cursor:pointer;font-weight:600;font-size:14px}
 #roles{background:#24243e;color:#b8b8cd;border-radius:14px;padding:8px;gap:6px;margin:18px 0 10px}
 #roles span{flex:1;border-radius:9px;padding:12px 0;text-align:center;font-size:14px;font-weight:650}
 #roles .active{background:#c9bfff;color:#2c255a}
@@ -51,20 +49,24 @@ label select{cursor:pointer;padding:12px 8px;font-size:15px}
 #jumps button,.jumps button{text-align:left;padding:10px 12px;font-size:15px}
 #jumps span,.jumps span{display:block;font-size:12px;margin-top:3px}
 #jumps .highlight,.jumps .highlight{background:#efebff;color:#5839d7;border-color:#c5b7ff}
-#speed[hidden],#pace[hidden],#winning[hidden],#winNotes[hidden]{display:none}
-#pace{max-width:46%}
-.winsTab #board{touch-action:auto}
+#speed[hidden],#pace[hidden],#winning[hidden],#winNotes[hidden],#fullNotes[hidden],#rate[hidden],#originBox[hidden],#watchInstead[hidden],#fourth[hidden]{display:none}
+#pace,#rate{max-width:46%}
+#watchInstead{display:block;margin-top:10px;color:var(--accent);font-weight:650;font-size:14px}
+#fullBar{width:100%;height:9px;accent-color:var(--accent);margin-top:12px}
+#fullStop{width:100%;margin-top:10px}
+#roles #fourth.active{background:#ffc2d4;color:#5a1530}
+.ownTab #board{touch-action:auto}
 #board.undoing{outline:4px solid #c2413b;outline-offset:3px}
 .doomed{box-shadow:0 0 0 4px #c2413b;text-decoration:line-through}
 #winning h3{font-size:14px;margin:18px 0 0}
 #winning .jumps{margin-top:8px}
 #winning .jumps span{color:#585a71;font-weight:450}
 #nextUndo{width:100%;margin-top:12px}
-#winNotes{margin-top:24px}
-#winNotes h2{margin-bottom:10px}
-#winNotes p{margin:0 0 12px;break-inside:avoid}
-@media(min-width:761px){#winNotes div{columns:2;column-gap:32px}}
-#winNotes a{color:var(--accent)}
+#winNotes,#fullNotes{margin-top:24px}
+#winNotes h2,#fullNotes h2{margin-bottom:10px}
+#winNotes p,#fullNotes p{margin:0 0 12px;break-inside:avoid}
+@media(min-width:761px){#winNotes div,#fullNotes div{columns:2;column-gap:32px}}
+#winNotes a,#fullNotes a{color:var(--accent)}
 #help{margin:14px 6px}
 #notice:not(:empty){font-weight:600;margin-top:14px;color:var(--accent)}
 .seed input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;width:100%;color:inherit}
@@ -75,7 +77,7 @@ footer{text-align:center;font-size:13px;border-top:1px solid var(--line);margin:
   h1{font-size:30px;gap:7px}header a{font-size:13px}
   .stats{margin-bottom:10px}nav{gap:0;margin-bottom:12px}
   nav button{padding:10px 4px;flex:auto;font-size:14px}
-  .actions{gap:5px}.actions button,#speed,#pace{padding:11px 8px;font-size:14px}
+  .actions{gap:5px}.actions button,#speed,#pace,#rate{padding:11px 8px;font-size:14px}
   .stats>div{padding-left:9px}.stats strong{font-size:clamp(19px,5.6vw,27px)}
   #caption{font-size:13px}
 }

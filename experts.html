@@ -44,13 +44,19 @@
       <option value="25">25 / s</option><option value="100">100 / s</option>
       <option value="500">500 / s</option><option value="minute">Whole game in 1 min</option>
     </select>
+    <select id="rate" aria-label="Speed, in moves per second" hidden>
+      <option value="1">1 / s</option><option value="5">5 / s</option>
+      <option value="25">25 / s</option><option value="100">100 / s</option>
+      <option value="500">500 / s</option><option value="2000" selected>Whole game in 1 min</option>
+      <option value="max">As fast as it goes</option>
+    </select>
   </div>
   <input id="seek" type="range" min="0" max="1" value="0" aria-label="Replay position">
 </section>
 <aside>
   <div class="panel">
     <div class="row"><h2 id="heading">Expert replay</h2><small id="status">Paused</small></div>
-    <div id="roles" class="row"><span id="first">Generalist</span><b>→</b><span id="third" hidden>Tidier</span><span id="second">Specialist</span></div>
+    <div id="roles" class="row"><span id="first">Generalist</span><b>→</b><span id="third" hidden>Tidier</span><span id="fourth" hidden>Way back</span><span id="second">Specialist</span></div>
     <p id="handoff"></p>
     <div id="recorded">
       <label>Recorded game<select id="record">
@@ -77,18 +83,19 @@
       <div id="winAgain" class="jumps"></div>
     </div>
     <div id="relay" hidden>
-      <ol id="stages" aria-label="Players in order"></ol>
+      <p id="fullSize"></p>
+      <progress id="fullBar" max="1" value="0" aria-label="Loading the player" hidden></progress>
+      <p id="fullText"></p>
+      <button id="fullStop" hidden>Stop loading</button>
       <label for="total" class="row">Tile total<span id="totalText"></span></label>
       <progress id="total" max="262140" value="0"></progress>
-      <div id="skips">
-        <button id="skipPlayer">Skip to next player</button>
-        <button id="skipEnd">Skip to the end</button>
-      </div>
-      <label>Start from<select id="origin"></select></label>
-      <p id="odds"></p>
+      <ol id="stages" aria-label="Milestones"></ol>
+      <label id="originBox" hidden>Start from<select id="origin">
+        <option value="empty">Empty board</option><option value="own">Your board from the classic game</option>
+      </select></label>
       <label>Game seed<span class="seed"><input type="number" id="fullSeed" min="0" max="4294967295" step="1" required><button id="fullShuffle">Random</button></span></label>
-      <button id="fullStart">Load &amp; play</button>
-      <p id="fullSize"></p>
+      <button id="fullStart">Start this seed</button>
+      <p id="fullBy"></p>
     </div>
     <div id="interactive" hidden>
       <label>Player<select id="model"></select></label>
@@ -104,16 +111,28 @@
       <p id="size"></p>
     </div>
     <p id="notice" role="status"></p>
+    <a id="watchInstead" href="experts.html#wins-door-0" hidden>Watch recorded full snakes →</a>
   </div>
   <p id="help"></p>
 </aside>
 </div>
+<section id="fullNotes" class="panel" hidden>
+  <h2>A player you can run</h2>
+  <div>
+  <p><b>It plays on your device.</b> Every game here is new: a random board, random tiles and nothing recorded. The same seed gives the same game again.</p>
+  <p><b>It wins about 85% of games, not all.</b> In 2,000 fresh games it filled the snake 1,700 times (95% interval 83.4 to 86.5) and made a first 131,072 in 92%. When it loses you see that too.</p>
+  <p><b>The player in the <a href="experts.html#wins">recordings</a> is stronger.</b> It won 91% of 300 games, on other starting boards, but needs 13 GB of tables. This one is 21 MB.</p>
+  <p><b>How it got so small.</b> The tables became a list of the boards that good play really meets, each with its best slide: the stored moves. If a board is not on the list, “way back” steers to one that is. Tidier prepares the board for the next stored stretch, and anneal plays when there is most room.</p>
+  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. The player undoes only when four or fewer cells are empty, or when the new tile ended the game. That is about 5 undos per 100 moves, or 6,100 in a won game.</p>
+  <p>More in <a href="wiki-story.html#small">the story so far</a>.</p>
+  </div>
+</section>
 <section id="winNotes" class="panel" hidden>
   <h2>What you are watching</h2>
   <div>
   <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables plus two sets of learned values, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
   <p><b>It wins most games, not all.</b> It filled the snake in 273 of 300 fresh games, 91%. The other 27 were lost and are not shown here. The three wins are simply the first three in the order the games were numbered, a rule set before anyone looked at them.</p>
-  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. It also opens the <a href="experts.html#full">full game</a>.</p>
+  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. A smaller version of this player <a href="experts.html#full">runs on your own device</a>.</p>
   <p><b>The earlier player</b> had no Tidier and won 297 of 500 games, 59%. The first of its wins is still in the list. The two players were tested on different starting boards, so this is not a game-by-game comparison.</p>
   <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. Won games take about 5 undos per 100 moves, where the earlier player took 8. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
   <p>More in <a href="wiki-story.html#tidier">the story so far</a>.</p>

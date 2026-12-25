@@ -117,6 +117,7 @@ function stop() {
 }
 function render() {
   paintBoard($('board'),state);
+  if($('handover')) $('handover').href='experts.html#full-'+state.board.map(v=>v.toString(18)).join('');
   const attempts=state.moves+undos;
   const score=sixMode()?Math.max(0,state.score-attempts-100*bursts):ScoreOnly.adjusted(state.score,undos);
   $('scoreInfo').textContent=state.score.toLocaleString()+' raw points · '+undos+' undo'+(undos===1?'':'s')+' · First free, then −'+ScoreOnly.undoCost.toLocaleString()+' each';

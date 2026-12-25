@@ -32,11 +32,11 @@
   const featured={expert:1500000037,compact:4294900463};
   const watchHelp='Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.';
   const whole=()=>mode==='full',won=()=>mode==='wins';
+  const own=()=>won()?Wins:whole()?FullGame:null; // tabs that run themselves
   let mode,worker,loaded,tape,late=null,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
   function controls(){
-    if(whole()) return FullGame.controls(running,pending);
     const active=!!frame && (replay()?!!tape:!!loaded);
     $('play').disabled=!active || frame.over;
     $('play').textContent=running?'Pause':'Play';
@@ -48,11 +48,6 @@
   function draw(s){
     frame=s;
     paintBoard($('board'),s);
-    if(whole()){
-      if(s.over) running=false;
-      FullGame.draw(s);
-      return controls();
-    }
     const peak=Math.max(...s.board),switched=late?s.moves>=late.handover:peak>=13;
     for(const key of ['score','attempts','undos']) $(key).textContent=num(s[key]);
     $('peak').textContent='Peak '+num(2**peak);
@@ -85,11 +80,7 @@
   function step(steps=1,direction){
     if(pending || !frame) return;
     if(replay()) draw(tape.seek(frame.moves+steps));
-    else if(whole()){
-      if(!FullGame.ready() || steps<0) return;
-      pending=true;
-      FullGame.step(steps);
-    }else if(loaded){
+    else if(loaded){
       pending=true;
       worker.postMessage(steps<0?{undo:true}:{steps,direction});
     }
@@ -117,7 +108,7 @@
   function reset(){
     revision++;
     pause();
-    FullGame.stop();
+    FullGame.close();
     Wins.close();
     worker?.terminate();
     worker=loaded=tape=late=null;
@@ -247,10 +238,11 @@
     for(const id of ['full','wins','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
     $('interactive').hidden=replay() || whole() || won();
     $('winning').hidden=$('winNotes').hidden=$('pace').hidden=!won();
-    $('speed').hidden=won();
-    document.body.classList.toggle('winsTab',won());
+    $('fullNotes').hidden=$('rate').hidden=!whole();
+    $('speed').hidden=!!own();
+    document.body.classList.toggle('ownTab',!!own());
     $('relay').hidden=!whole();
-    $('roles').hidden=$('handoff').hidden=$('back').hidden=whole();
+    $('back').hidden=whole();
     $('recorded').hidden=!replay();
     $('seek').hidden=!replay() && !won();
     $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
@@ -267,13 +259,7 @@
     }
     if(whole()){
       reset();
-      return FullGame.open({
-        frame:s=>{pending=false;draw(s);},
-        play:()=>{if(!running) play();},
-        pause,
-        busy:value=>{pending=value;controls();},
-        notice:text=>{$('notice').textContent=text;}
-      });
+      return FullGame.open(game);
     }
     $('seed').value=featured[key==='gpu'?'compact':'expert'];
     $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['expert','relay']).map(id=>new Option(models[id][0],id)));
@@ -283,9 +269,9 @@
   $('seed').required=true;
   $('seed').oninput=settings;
   $('shuffle').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0];settings();};
-  $('play').onclick=()=>won()?Wins.play():play();
+  $('play').onclick=()=>own()?own().play():play();
   $('back').onclick=()=>{if(won()) return Wins.step(-1);pause();step(-1);};
-  $('step').onclick=()=>{if(won()) return Wins.step(1);pause();step();};
+  $('step').onclick=()=>{if(own()) return own().step(1);pause();step();};
   $('seek').oninput=()=>{if(won()) Wins.seek(+$('seek').value);else if(tape){pause();draw(tape.seek(+$('seek').value));}};
   $('speed').onchange=()=>{deadline=performance.now();};
   $('start').onclick=start;
@@ -293,6 +279,8 @@
   $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
   function route(){
+    const board=/^full-([0-9a-h]{16})$/i.exec(location.hash.slice(1))?.[1]; // a board from the classic game
+    if(board) return whole()?FullGame.open(board):tab('full',board);
     const key=location.hash.slice(1),win=/^wins(?:-([\w-]+))?$/.exec(key);
     if(win || !key || !links[key] && !['full','watch','live','gpu'].includes(key)){ // #wins-door-2 opens win-door-2.json
       const game=win?.[1];
@@ -313,12 +301,15 @@
     step(1,d);
   }
   window.addEventListener('keydown',e=>{
-    if(won()){
-      if(e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select')) return;
+    if(own()){
+      if(e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select,input:not(#seek)')) return;
       const bar=e.target===$('seek'); // the slider handles its own arrows, Home and End
-      if(e.code==='Space' && (!e.target.matches('button,a') || e.target===$('wins'))){e.preventDefault();Wins.play();}
-      else if(!bar && (e.key==='ArrowRight' || e.key==='ArrowLeft')){e.preventDefault();Wins.step(e.key==='ArrowRight'?1:-1);}
-      else if(!bar && (e.key==='Home' || e.key==='End')){e.preventDefault();Wins.edge(e.key==='End');}
+      if(e.code==='Space' && (!e.target.matches('button,a') || e.target===$(mode))){
+        e.preventDefault();
+        if(won() || FullGame.ready()) own().play(); // a key alone never starts a download
+      }
+      else if(!bar && (e.key==='ArrowRight' || e.key==='ArrowLeft')){e.preventDefault();own().step(e.key==='ArrowRight'?1:-1);}
+      else if(!bar && (e.key==='Home' || e.key==='End')){e.preventDefault();own().edge(e.key==='End');}
       return;
     }
     if(e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;

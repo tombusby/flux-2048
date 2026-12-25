@@ -14,6 +14,16 @@ nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentCol
 .huge{font-size:6.3cqw}
 #caption{min-height:40px;font-size:14px;color:#55566e;font-variant-numeric:tabular-nums}
 #peak{font-weight:650;color:var(--accent)}
+#route{display:flex;align-items:center;justify-content:space-between;min-height:42px;box-sizing:border-box;margin:0 0 12px;padding:0 14px;background:#f4f3fc;border-radius:12px;font-size:14px;gap:10px}
+#route[hidden]{display:none}
+#routeText{font-weight:650;color:#55566e}
+#routeText::before{content:"";display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:#a5a6bd}
+#route small{font:inherit;font-size:13px;letter-spacing:0;text-transform:none;text-align:right;color:#585a71;font-variant-numeric:tabular-nums}
+#route.held{background:#e4faf3}
+#route.held #routeText{color:#144d46}
+#route.held #routeText::before{background:#28b894}
+#route.busy #routeText::before{background:var(--accent);animation:look 1.6s ease-in-out infinite}
+@keyframes look{50%{opacity:.25}}
 #event{margin:0;min-height:0}
 #searchBox[hidden]{display:none}
 #searchBox:has(input:disabled){opacity:.6}
@@ -81,4 +91,4 @@ footer{text-align:center;font-size:13px;border-top:1px solid var(--line);margin:
   .stats>div{padding-left:9px}.stats strong{font-size:clamp(19px,5.6vw,27px)}
   #caption{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){.add{animation:none}}
+@media(prefers-reduced-motion:reduce){.add,#route.busy #routeText::before{animation:none}}

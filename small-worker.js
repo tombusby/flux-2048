@@ -2,6 +2,7 @@
 // The small player off the page's thread. Messages in and out are described in README.md here.
 importScripts('small-core.js');
 let player=null,loading=null,game=0,speed=0,owed=0,last=0,timer=0,wanted=false;
+let goal=0,made=0,seed=0,check=false,tries=0,again=0,queued=false; // for 'ahead'
 // The whole file first, then the unpacking: that blocks this thread for seconds at a time, and a download left waiting so long breaks off.
 async function read(url,progress){
   for(let tries=0;;tries++){
@@ -53,16 +54,38 @@ function run(){
   if(any) show();
   if(speed>0&&!player.frame().over) timer=setTimeout(run,speed===Infinity?0:Math.max(0,Math.min(100,(1-owed)*1e3/speed)));
 }
+// Plays on by itself to move GOAL and hands over every draw, a few milliseconds of play at a time. The page shows them at its own pace, so a move
+// that takes two seconds is not seen while there is something left to show. A channel, not a timer: timers wait 4 ms each.
+const channel=new MessageChannel();
+channel.port1.onmessage=()=>{queued=false;guard(ahead);};
+function more(){if(!queued && goal>made){queued=true;channel.port2.postMessage(0);}}
+function ahead(){
+  if(goal<=made) return;
+  let f=player.frame();
+  if(check && !f.check && f.moves>=again){ // no route from a given board: look again after 100 moves, then 200 more, 300 more ...
+    if(tries) f=player.retry(seed+tries*2**32);
+    again=f.moves+100*++tries;
+  }
+  const part=player.record((f.check || !check?goal:Math.min(goal,again))-f.moves,12);
+  made=part.over?Infinity:part.moves;
+  postMessage({type:'moves',game,...part},[part.log.buffer,part.chose.buffer,part.wait.buffer]);
+  more();
+}
+function guard(act){try{act();}catch(error){fault(error);}}
+function fault(error){
+  postMessage({type:'error',game,message:error instanceof RangeError||/memory/i.test(error.message)?'This device does not have enough free memory.':error.message});
+}
 self.onmessage=async({data})=>{
   try{
     if(data.type==='load') return void await (loading??=load(data));
     if(!player) throw Error('Not loaded yet.');
-    if(data.type==='start'){stop();speed=0;owed=0;game=data.game??0;wanted=!!data.draws;player.start(data.seed??0,data.board);show();}
+    if(data.type==='start'){stop();speed=0;owed=0;game=data.game??0;wanted=!!data.draws;goal=made=tries=again=0;seed=data.seed??0;check=!!data.check;player.start(seed,data.board,check);show();}
+    else if(data.type==='ahead'){stop();speed=0;goal=data.moves;more();}
     else if(data.type==='step'){stop();speed=0;player.step(data.moves??1);show();}
     else if(data.type==='run'){stop();speed=Math.max(0,data.speed);owed=0;last=performance.now();if(speed) timer=setTimeout(run,0); else show();}
     else throw Error('Unknown message '+data.type);
   }catch(error){
     if(!player) loading=null;
-    postMessage({type:'error',game,message:error instanceof RangeError||/memory/i.test(error.message)?'This device does not have enough free memory.':error.message});
+    fault(error);
   }
 };

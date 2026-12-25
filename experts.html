@@ -29,6 +29,7 @@
   </div>
   <div class="frame"><div id="board" aria-label="Game board"></div></div>
   <div class="row" id="caption"><span id="event"></span><span id="peak"></span></div>
+  <div class="row" id="route" hidden><span id="routeText" role="status"></span><small id="routeCost"></small></div>
   <div class="actions">
     <button id="back" title="Previous move">Back</button>
     <button id="play">Play</button>
@@ -120,11 +121,15 @@
   <h2>A player you can run</h2>
   <div>
   <p><b>It plays on your device.</b> Every game here is new: a random board, random tiles and nothing recorded. The same seed gives the same game again.</p>
-  <p><b>It wins about 85% of games, not all.</b> In 2,000 fresh games it filled the snake 1,700 times (95% interval 83.4 to 86.5) and made a first 131,072 in 92%. When it loses you see that too.</p>
-  <p><b>The player in the <a href="experts.html#wins">recordings</a> is stronger.</b> It won 91% of 300 games, on other starting boards, but needs 13 GB of tables. This one is 21 MB.</p>
+  <p><b>It never gives up its way to the finish.</b> Every game starts winnable. So the player never accepts a tile that leaves it no way to the full snake. From the first move it holds a complete route: slides and tiles that lead from this board to the finish. If a new tile is not on the route, it looks for a way back to it, or to another route. If it finds none, it undoes the move and draws again.</p>
+  <p><b>Tested: no losses in 300 games.</b> It filled the snake in 300 of 300 fresh games. With that result the true rate is very likely above 99.0% (95% bound). A test can’t show more than that.</p>
+  <p><b>Argued: it should not lose at all.</b> The next tile on the route can always come, so sooner or later a tile comes that it can keep. Each one it keeps brings the finish closer. This assumes that the latest move can be undone without limit, that tiles are truly random and that the program has no mistakes. We can test the last two, but we haven’t proved them.</p>
+  <p><b>Short pauses are normal.</b> Now and then the search for a way on takes a few seconds, longer on a slow device. Most of that comes in the first 2,000 moves. The row under the board says so.</p>
+  <p><b>Your own board may have no known route.</b> If you bring one from the classic game, the player says whether it found a route. If not, it plays on without one and looks again from time to time. Until it finds one, it can lose.</p>
   <p><b>How it got so small.</b> The tables became a list of the boards that good play really meets, each with its best slide: the stored moves. If a board is not on the list, “way back” steers to one that is. Tidier prepares the board for the next stored stretch, and anneal plays when there is most room.</p>
-  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. The player undoes only when four or fewer cells are empty, or when the new tile ended the game. That is about 5 undos per 100 moves, or 6,100 in a won game.</p>
-  <p>More in <a href="wiki-story.html#small">the story so far</a>.</p>
+  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. A typical game takes about 6,200 undos, or 5 per 100 moves. Only about 34 of them are needed to keep a route. The rest is caution on a crowded board.</p>
+  <p><b>The <a href="experts.html#wins">recordings</a> show an earlier player.</b> It had no route in hand, needed 13 GB of tables and won 91% of 300 games.</p>
+  <p>More in <a href="wiki-story.html#route">the story so far</a>.</p>
   </div>
 </section>
 <section id="winNotes" class="panel" hidden>
@@ -132,7 +137,7 @@
   <div>
   <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables plus two sets of learned values, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
   <p><b>It wins most games, not all.</b> It filled the snake in 273 of 300 fresh games, 91%. The other 27 were lost and are not shown here. The three wins are simply the first three in the order the games were numbered, a rule set before anyone looked at them.</p>
-  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. A smaller version of this player <a href="experts.html#full">runs on your own device</a>.</p>
+  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. A much smaller player, which also keeps a route to the finish, <a href="experts.html#full">runs on your own device</a>.</p>
   <p><b>The earlier player</b> had no Tidier and won 297 of 500 games, 59%. The first of its wins is still in the list. The two players were tested on different starting boards, so this is not a game-by-game comparison.</p>
   <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. Won games take about 5 undos per 100 moves, where the earlier player took 8. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
   <p>More in <a href="wiki-story.html#tidier">the story so far</a>.</p>

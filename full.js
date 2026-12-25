@@ -1,7 +1,9 @@
 'use strict';
 // The "Full game" tab: the small full-snake player (six/small) on the visitor's own device.
-// It is downloaded only on request. small-worker.js plays; this file shows it. The worker reports every draw,
-// so the page plays along with the site's own rules: that gives the score, the milestones and the undone tiles.
+// It is downloaded only on request. small-worker.js plays, some seconds ahead of what is shown, and reports every draw. This file
+// shows them at the chosen speed and plays along with the site's own rules: that gives the score, the milestones and the undone tiles.
+// The player holds a route to the full snake: it keeps a new tile only if a route remains (six/safe). Looking for one can take
+// seconds; mostly the moves in hand cover that, otherwise the page says what it is waiting for.
 const FullGame=(()=>{
   const $=id=>document.getElementById(id);
   const num=n=>n.toLocaleString('en-US'),mb=n=>Math.round(n/1e6)+' MB';
@@ -12,12 +14,14 @@ const FullGame=(()=>{
     joins:['first','The large tiles are joining up the row.'],
     doors:['third','Tidier is playing: some room, and it steers towards a board with a stored move.'],
     back:['fourth','Way back: the board is not a stored one, so it looks for a route back to one.'],
-    anneal:['second','Anneal is playing: it plays when there is most room, or when the others see no good move.']
+    anneal:['second','Anneal is playing: it plays when there is most room, or when the others see no good move.'],
+    route:['','The route itself: six new tiles in a row left no way on, so it plays the next slide of its route.']
   };
+  const names=['sets','joins','doors','back','anneal','route']; // as numbered by the worker
   let info,worker,ready=false,loading=false,share=0,open=false,given=null;
-  let game=0,base=null,view=null,running=false,over=false;
-  // Slow speeds: one move is asked for at a time and shown draw by draw. Fast ones: the worker runs by itself.
-  let queue=[],asked=false,hungry=false,free=false,pausing=false,timer=0,latest=null,paint=0,painted=0;
+  // GOAL: the move the worker was asked to play to, MADE: the one it has reached. QUEUE: draws the worker has reported, oldest first. BASE: the game as shown so far. UNDO: the other half of a tile shown before it is undone.
+  let game=0,base=null,view=null,running=false,over=false,queue=[],undo=null,goal=0,made=0;
+  let timer=0,shown=0,owed=0,since=0,from=0,hungry=false,late=false,lateTimer=0,dry=0; // SINCE and FROM: when and at which move it was set going. hungry: something is to be shown and nothing is there; late: and has been for a while
   let tally={won:0,lost:0};
   const speed=()=>$('rate').value==='max'?Infinity:+$('rate').value,slow=()=>speed()<=5;
   const post=m=>worker.postMessage(m);
@@ -71,6 +75,7 @@ const FullGame=(()=>{
     $('score').textContent=num(s.score);
     $('attempts').textContent=num(s.attempts);
     $('undos').textContent=num(s.undos);
+    route();
     $('peak').textContent='Peak '+peak;
     $('event').textContent=caption(s);
     $('total').value=mass;
@@ -86,41 +91,68 @@ const FullGame=(()=>{
       const by=s.by,part=(name,...ids)=>name+' '+num(ids.reduce((a,i)=>a+by[i].moves,0));
       $('notice').textContent=(s.event==='won'?'The full snake: all 16 cells, 131,072 down to 8 and 4.':
         (s.event==='stuck'?'Lost: too much on the board to finish the snake.':'Lost: no slide left.')+' Largest tile '+peak+', tile total '+num(mass)+'.')+
-        ' '+num(s.undos)+' undos in '+num(s.moves)+' moves.';
-      $('fullBy').textContent='Moves: '+[part('stored','sets','joins'),part('Tidier','doors'),part('way back','back'),part('anneal','anneal')].join(', ')+
+        ' '+num(s.moves)+' moves and '+num(s.undos)+' undos'+(base.check?', '+num(s.waits)+' of them to keep a route.':'.');
+      $('fullBy').textContent='Moves: '+[part('stored','sets','joins'),part('Tidier','doors'),part('way back','back'),part('anneal','anneal'),'the route itself '+num(s.forced)].join(', ')+
         '. This visit: '+tally.won+' won, '+tally.lost+' lost.';
     }
   }
   const stageKey=()=>game+'/'+(base?.met.length ?? 0)+'/'+over+'/'+ready;
 
-  // Plays the reported draws with the site's rules. Returns what there is to show of them, one entry a draw or undo.
-  function follow(data,all){
-    const out=[];
-    for(const d of data.draws){
-      const n=Flux.slide({board:base.board,score:base.score,moves:base.moves,bonus:false,charge:0},d.direction);
-      if(!n || n.board[d.cell]) throw Error('The player made a slide the rules do not allow.');
-      n.board[d.cell]=d.rank;
-      base.attempts++;
-      const seen={who:data.who,given:base.given,direction:d.direction,rank:d.rank,added:d.cell};
-      if(d.undone){
-        base.retries++;
-        if(all) out.push({...seen,kind:'try',board:n.board,score:n.score,moves:n.moves,undos:base.undos,attempts:base.attempts,retries:base.retries});
-        base.undos++;
-        if(all) out.push({...seen,kind:'undo',added:undefined,board:base.board,score:base.score,moves:base.moves,undos:base.undos,attempts:base.attempts,retries:base.retries});
-        continue;
+  // What the player holds, or what it is doing while nothing moves.
+  function route(){
+    if(!open) return;
+    const on=ready && base,own=$('origin').value==='own' && given;
+    const text=late?(!base?own?'Looking for a route from your board…':'One moment…':base.check?'Looking for a way on…':'Looking for a route from here…'):
+      !on?'Holds a route to the finish':view?.over && view.event==='won'?'Route to the finish: done':base.check?'Route to the finish: held':
+      view?.over?'Lost without a route':'No route to the finish yet';
+    $('route').className=late?'busy':on && base.check?'held':'';
+    if($('routeText').textContent!==text) $('routeText').textContent=text; // read aloud, so only when it changes
+    $('routeCost').textContent=late?'This can take a few seconds':!on?'':!base.check?view?.over?'':'It may lose from here':
+      num(base.waits)+(base.waits===1?' undo':' undos')+' to keep it';
+  }
+
+  // Plays the next reported draw with the site's rules. Returns what there is to show of it, or null if nothing is there.
+  // EVERY: also a tile that will be undone, and then its undo. Otherwise one whole move.
+  function take(every){
+    const back=undo;
+    undo=null;
+    if(every && back) return back;
+    const now=()=>({...base.last,given:base.given,board:base.board,score:base.score,moves:base.moves,undos:base.undos,attempts:base.attempts,waits:base.waits});
+    for(let c;c=queue[0];){
+      let moved=false;
+      base.check=c.check;
+      while(c.at<c.log.length && !moved){
+        const d=c.log[c.at++],cell=d&15,n=Flux.slide({board:base.board,score:base.score,moves:base.moves,bonus:false,charge:0},d>>5&3);
+        if(!n || n.board[cell]) throw Error('The player made a slide the rules do not allow.');
+        n.board[cell]=(d>>4&1)+1;
+        base.attempts++;
+        const seen={who:names[c.chose[c.move]],direction:d>>5&3,rank:n.board[cell],added:cell};
+        if(d>127){
+          const tried={...now(),...seen,kind:'try',board:n.board,score:n.score,moves:n.moves};
+          base.undos++;
+          base.retries++;
+          if(!every) continue;
+          undo={...now(),...seen,kind:'undo',added:undefined,retries:base.retries};
+          return tried;
+        }
+        Object.assign(base,{board:n.board,score:n.score,moves:n.moves,waits:base.waits+c.wait[c.move++]});
+        while(base.met.length<goals.length && goals[base.met.length].every(r=>n.board.includes(r))) base.met.push(n.moves);
+        base.last={...seen,kind:'move',retries:base.retries};
+        base.retries=0;
+        moved=true;
       }
-      Object.assign(base,{board:n.board,score:n.score,moves:n.moves});
-      while(base.met.length<goals.length && goals[base.met.length].every(r=>n.board.includes(r))) base.met.push(n.moves);
-      base.last={...seen,kind:'move',retries:base.retries};
-      base.retries=0;
+      if(c.at===c.log.length){
+        if(base.board.some((v,i)=>v!==c.board[i])) throw Error('The player and the page show different boards.');
+        queue.shift();
+        if(c.event==='won') base.met[goals.length]=base.moves;
+        if(c.over) return {...now(),over:true,event:c.event,by:c.by,forced:c.forced};
+      }
+      if(moved) return now();
     }
-    if(base.board.some((v,i)=>v!==data.board[i])) throw Error('The player and the page show different boards.');
-    if(data.event==='won') base.met[goals.length]=base.moves;
-    out.push({...base.last,who:base.last?data.who:undefined,given:base.given,board:base.board,score:base.score,moves:base.moves,undos:base.undos,
-      attempts:base.attempts,over:data.over,event:data.event,by:data.by});
-    return out;
+    return null;
   }
   function finish(){ // the last board of a game is on screen
+    fed();
     over=true;
     running=false;
     tally[view.event==='won'?'won':'lost']++;
@@ -143,92 +175,100 @@ const FullGame=(()=>{
       return begin();
     }
     if(data.game!==game) return;
-    if(!base){ // the answer to start: the opening board
-      base={board:data.board,score:0,moves:0,undos:0,attempts:0,retries:0,met:[],given:$('origin').value==='own'};
+    if(data.type==='frame'){ // the answer to start: the opening board
+      base={board:data.board,score:0,moves:0,undos:0,attempts:0,retries:0,waits:0,met:[],check:data.check,given:$('origin').value==='own'};
       while(base.met.length<goals.length && goals[base.met.length].every(r=>data.board.includes(r))) base.met.push(0);
-      show({...base,over:data.over,event:data.event,by:data.by});
-      if(data.over) finish();
+      show({...base});
       return controls();
     }
-    const steps=asked && data.speed===0 && !pausing,states=follow(data,steps),end=states.at(-1);
-    if(steps){
-      asked=false;
-      queue.push(...states);
-      if(hungry){hungry=false;next();}
-      return;
-    }
-    if(data.speed===0 && pausing) pausing=false;
-    latest=end;
-    if(end.over || !running || !free) return flush();
-    if(!paint) paint=requestAnimationFrame(draw);
+    queue.push({...data,at:0,move:0});
+    made=data.over?Infinity:data.moves; // nothing more to wait for
+    if(!hungry) return;
+    fed(true);
+    if(!running) return next();
+    clearTimeout(timer);
+    timer=setTimeout(beat,Math.max(0,shown+gap()-performance.now()));
   }
-  function draw(now){
-    paint=0;
-    if(!latest) return;
-    const most=still.matches && speed()>5?3:speed()>25?20:60; // boards drawn a second
-    if(now-painted<1000/most-4) return void (paint=requestAnimationFrame(draw));
-    painted=now;
-    const s=latest;
-    latest=null;
-    show(s,speed()>25);
+  // Nothing there to show: say so if it lasts. The worker's next moves go on from here.
+  function starve(){
+    if(hungry) return;
+    hungry=true;
+    dry=performance.now();
+    if(!late) lateTimer=setTimeout(note,400);
   }
-  function flush(){ // shows the newest board at once
-    cancelAnimationFrame(paint);
-    paint=0;
-    const s=latest;
-    latest=null;
-    if(s){
-      show(s);
-      if(s.over && !over) return finish();
-    }
-    if(running && !free && !pausing && !timer) beat();
-    controls();
+  // STAY: the note stays for another half second, so that it does not flicker when one search follows another.
+  function fed(stay){
+    hungry=false;
+    if(stay && late) return void (lateTimer ||= setTimeout(note,500));
+    clearTimeout(lateTimer);
+    lateTimer=0;
+    if(late) note();
   }
-  function ask(){
-    if(asked || over || pausing) return;
-    asked=true;
-    post({type:'step',moves:1});
+  function note(){
+    const wait=hungry?performance.now()-dry:0;
+    late=wait>390;
+    lateTimer=hungry && !late?setTimeout(note,400-wait):0;
+    route();
   }
-  function next(){ // slow speeds and the Step button: the next draw or undo
-    if(!queue.length){hungry=true;return ask();}
-    const s=queue.shift();
+  // Has the worker play on until it is about 20 seconds ahead.
+  function fill(){
+    const lead=slow()?500:Math.max(500,20*Math.min(speed(),2000)),want=(base?.moves ?? 0)+lead;
+    if(!over && want-goal>=lead/4){goal=want;post({type:'ahead',moves:goal});}
+  }
+  function next(){ // the Step button: the next tile or undo
+    const s=base && take(true);
+    if(!s) return starve();
     show(s);
     if(s.over) return finish();
-    if(!queue.length) ask(); // have the next move ready
+    fill();
   }
+  // Up to 25 a second each move is shown (at 5 or slower each undone tile too), above that 20 boards a second.
+  // With reduced motion, three boards a second for anything above 5.
+  const calm=()=>still.matches && !slow(),single=()=>speed()<=25 && !calm(),gap=()=>single()?1000/speed():calm()?333:50;
   function beat(){
     timer=0;
-    if(!running || free) return;
-    next();
-    if(running) timer=setTimeout(beat,1000/speed());
+    try{advance();}catch(error){fail(error.message);}
   }
-  function halt(){
-    clearTimeout(timer);
-    timer=0;
-    hungry=false;
-    if(free){
-      free=false;
-      if(!over){pausing=true;post({type:'run',speed:0});}
-    }
-  }
-  function go(){ // plays on at the chosen speed
-    halt();
-    running=true;
-    if(slow()) {if(!pausing) beat();}
+  function advance(){
+    if(!running) return;
+    const now=performance.now();
+    let rate=Math.min(speed(),1e5);
+    let s=null;
+    if(single()) s=base && take(slow());
     else{
-      const last=queue.at(-1);
-      queue=[];
-      if(last){show(last);if(last.over) return finish();}
-      asked=false; // a move still on its way is shown like any other
-      free=true;
-      post({type:'run',speed:speed()});
+      const at=base?.moves ?? 0;
+      if(rate===2000 && (now-since)*2>at-from) rate=3000; // a whole game in a minute: catches up after a slow stretch, mostly the opening
+      // With less than three seconds in hand it slows down bit by bit, so that a long search is seldom seen as a stop.
+      if(rate<1e5) rate=Math.max(25,Math.min(rate,(made-at)/3));
+      owed=Math.min(owed+(now-shown)*rate/1000,1.5*rate);
+      for(let t;owed>=1 && base && (t=take(false));owed--){
+        s=t;
+        if(t.over || performance.now()-now>25) break;
+      }
     }
-    controls();
+    shown=now;
+    if(s) show(s,!single());
+    if(s?.over) return finish();
+    fill();
+    if(!s && !queue.length){owed=0;return starve();}
+    timer=setTimeout(beat,Math.max(0,shown+gap()-performance.now()));
   }
   function pause(){
+    clearTimeout(timer);
+    timer=0;
     running=false;
-    halt();
+    fed();
     controls();
+  }
+  function go(){ // plays on at the chosen speed
+    clearTimeout(timer);
+    fed();
+    running=true;
+    owed=0;
+    since=shown=performance.now();
+    from=base?.moves ?? 0;
+    controls();
+    beat();
   }
   function play(){
     if(loading || !info) return;
@@ -239,21 +279,22 @@ const FullGame=(()=>{
   function step(by){
     if(!ready || over || by<0) return;
     if(running) return pause();
-    if(pausing) return;
-    next();
+    try{next();}catch(error){fail(error.message);}
     controls();
   }
   function begin(){
     if(!ready || !$('fullSeed').reportValidity()) return;
     clearTimeout(timer);
-    cancelAnimationFrame(paint);
-    timer=paint=0;
+    fed();
     queue=[];
-    base=latest=null;
-    over=running=asked=hungry=free=pausing=false;
+    base=undo=null;
+    timer=goal=made=0;
+    over=running=false;
     $('notice').textContent=$('fullBy').textContent='';
     const own=$('origin').value==='own' && given;
-    post({type:'start',game:++game,seed:+$('fullSeed').value,draws:true,...(own?{board:given}:{})});
+    post({type:'start',game:++game,seed:+$('fullSeed').value,check:true,...(own?{board:given}:{})});
+    fill();
+    if(own) show({board:given,score:0,moves:0,undos:0,attempts:0,given:true});
     if(open) go(); else controls();
   }
   function load(){
@@ -276,11 +317,12 @@ const FullGame=(()=>{
     worker?.terminate();
     worker=null;
     clearTimeout(timer);
-    cancelAnimationFrame(paint);
-    timer=paint=0;
+    fed();
+    timer=0;
     queue=[];
-    latest=null;
-    ready=loading=running=asked=hungry=free=pausing=false;
+    undo=null;
+    ready=loading=running=false;
+    route();
     $('fullText').textContent='';
     describe();
   }
@@ -308,6 +350,7 @@ const FullGame=(()=>{
     const own=read(board);
     if(own) given=own;
     $('originBox').hidden=!given;
+    $('route').hidden=false;
     if(own) $('origin').value='own';
     $('heading').textContent='Full game';
     $('help').textContent='Space plays and pauses, the right arrow shows the next step. At 5 steps a second or slower you see every undo.';
@@ -339,7 +382,7 @@ const FullGame=(()=>{
     if(!open) return;
     if(running) pause();
     open=false;
-    $('watchInstead').hidden=true;
+    $('watchInstead').hidden=$('route').hidden=true;
     $('board').classList.remove('undoing');
     $('fourth').hidden=$('third').hidden=true;
   }

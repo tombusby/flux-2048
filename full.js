@@ -38,7 +38,7 @@ const FullGame=(()=>{
     const b=boards[$('origin').value];
     $('odds').textContent=fresh()?
       'From an empty board the game usually ends well short of the snake. In '+num(rates.games)+' test games, '+
-        rates.reached.map(r=>(r.count||'none')+' '+r.text).join(', ')+'. No player here has filled the snake from an ordinary start.':
+        rates.reached.map(r=>(r.count||'none')+' '+r.text).join(', ')+'. None of these players has filled the snake from an empty board. A larger one has: see Full snakes.':
       'A late board from a planned game, where a program chose the tiles, about '+num(b.distance)+' planned moves from the finish. From boards this far out the players finished '+
         Math.round(1000*b.wins/b.games)/10+'% of '+num(b.games)+' test games. From here on tiles are random.';
     const all=players.slice(fresh()?0:late(b.board));

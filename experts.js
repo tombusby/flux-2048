@@ -31,7 +31,7 @@
   const holes=()=>tuned()?5:3,mix=()=>tuned()?.5:1;
   const featured={expert:1500000037,compact:4294900463};
   const watchHelp='Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.';
-  const whole=()=>mode==='full';
+  const whole=()=>mode==='full',won=()=>mode==='wins';
   let mode,worker,loaded,tape,late=null,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
@@ -118,6 +118,7 @@
     revision++;
     pause();
     FullGame.stop();
+    Wins.close();
     worker?.terminate();
     worker=loaded=tape=late=null;
     pending=false;
@@ -153,7 +154,7 @@
       '. About '+togo+' moves remained. From there tiles are random, and only the latest move can be undone, to redraw its tile, sometimes several times in a row. '+
       'Over all the late boards tested, these two players finish about half their games: 49.6% from planned boards and 44.8% after 40 random turns. '+
       'From this board they won '+record.boardWins+' of '+record.boardGames+'. '+
-      'They are not playable on the site yet, and no player here has done this from an ordinary start.';
+      'They can’t be played on the site. For wins from an empty board, by a larger player, see Full snakes.';
     $('about').hidden=false;
     jump('Start',0,'Late board');
     jump('Handover',record.handover);
@@ -240,20 +241,30 @@
     const limit=$('search').checked && !$('search').disabled?holes():0;
     worker.postMessage({start:true,player:key,seed:+$('seed').value,policy:+$('policy').value,limit,mix:mix()});
   }
-  function tab(key){
+  function tab(key,game){
     if(mode===key) return;
     mode=key;
-    for(const id of ['full','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
-    $('interactive').hidden=replay() || whole();
+    for(const id of ['full','wins','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
+    $('interactive').hidden=replay() || whole() || won();
+    $('winning').hidden=$('winNotes').hidden=$('pace').hidden=!won();
+    $('speed').hidden=won();
+    document.body.classList.toggle('winsTab',won());
     $('relay').hidden=!whole();
     $('roles').hidden=$('handoff').hidden=$('back').hidden=whole();
-    $('recorded').hidden=$('seek').hidden=!replay();
+    $('recorded').hidden=!replay();
+    $('seek').hidden=!replay() && !won();
     $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
-    $('back').textContent=replay()?'Back':'Undo';
+    $('back').textContent=replay() || won()?'Back':'Undo';
     $('speed').value=replay()?5:key==='gpu'?500:100;
     $('help').textContent=replay()?watchHelp:
       'Use arrow keys or swipe to take over. Undo also works after game over. Changes to settings apply on restart.';
     if(replay()) return recording();
+    if(won()){
+      reset();
+      $('heading').textContent='Full snakes';
+      $('help').textContent='Space plays and pauses, the left and right arrows step, Home and End go to the start and the finish.';
+      return Wins.open(game);
+    }
     if(whole()){
       reset();
       return FullGame.open({
@@ -272,23 +283,29 @@
   $('seed').required=true;
   $('seed').oninput=settings;
   $('shuffle').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0];settings();};
-  $('play').onclick=play;
-  $('back').onclick=()=>{pause();step(-1);};
-  $('step').onclick=()=>{pause();step();};
-  $('seek').oninput=()=>{if(tape){pause();draw(tape.seek(+$('seek').value));}};
+  $('play').onclick=()=>won()?Wins.play():play();
+  $('back').onclick=()=>{if(won()) return Wins.step(-1);pause();step(-1);};
+  $('step').onclick=()=>{if(won()) return Wins.step(1);pause();step();};
+  $('seek').oninput=()=>{if(won()) Wins.seek(+$('seek').value);else if(tape){pause();draw(tape.seek(+$('seek').value));}};
   $('speed').onchange=()=>{deadline=performance.now();};
   $('start').onclick=start;
   $('model').onchange=setup;
   $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
   function route(){
-    const key=location.hash.slice(1);
+    const key=location.hash.slice(1),win=/^wins(?:-(\d+))?$/.exec(key);
+    if(win){ // #wins-1 opens the recording of game 1
+      const game=win[1]&&+win[1];
+      if(!won()) tab('wins',game);
+      else if(game!==undefined) Wins.open(game);
+      return;
+    }
     if(!links[key]) return tab(['full','live','gpu'].includes(key)?key:'watch');
     $('record').value=links[key];
     if(mode==='watch') recording();
     else tab('watch');
   }
-  for(const key of ['full','watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key;};
+  for(const key of ['full','wins','watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key==='wins'?'wins-'+$('win').value:key;};
   window.addEventListener('hashchange',route);
   function manual(d){
     if(!loaded || replay()) return;
@@ -296,6 +313,14 @@
     step(1,d);
   }
   window.addEventListener('keydown',e=>{
+    if(won()){
+      if(e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select')) return;
+      const bar=e.target===$('seek'); // the slider handles its own arrows, Home and End
+      if(e.code==='Space' && (!e.target.matches('button,a') || e.target===$('wins'))){e.preventDefault();Wins.play();}
+      else if(!bar && (e.key==='ArrowRight' || e.key==='ArrowLeft')){e.preventDefault();Wins.step(e.key==='ArrowRight'?1:-1);}
+      else if(!bar && (e.key==='Home' || e.key==='End')){e.preventDefault();Wins.edge(e.key==='End');}
+      return;
+    }
     if(e.target.matches('input,select') || e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.code==='Space' && !e.target.matches('button')){e.preventDefault();play();}
     const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);

@@ -15,6 +15,7 @@
 </header>
 <nav aria-label="Player mode">
   <button id="full">Full game</button>
+  <button id="wins">Full snakes</button>
   <button id="watch">Replay</button>
   <button id="live">Live experts</button>
   <button id="gpu">GPU student</button>
@@ -38,6 +39,11 @@
       <option value="500">500 / s</option><option value="5000">Turbo</option>
       <option value="auto" hidden disabled>Slow finish</option>
     </select>
+    <select id="pace" aria-label="Speed, in steps per second" hidden>
+      <option value="1">1 / s</option><option value="5" selected>5 / s</option>
+      <option value="25">25 / s</option><option value="100">100 / s</option>
+      <option value="500">500 / s</option><option value="minute">Whole game in 1 min</option>
+    </select>
   </div>
   <input id="seek" type="range" min="0" max="1" value="0" aria-label="Replay position">
 </section>
@@ -60,6 +66,15 @@
       <p id="provenance"></p>
       <p id="about" hidden></p>
       <div id="jumps" aria-label="Replay highlights"></div>
+    </div>
+    <div id="winning" hidden>
+      <label>Recorded win<select id="win"></select></label>
+      <p id="winFacts"></p>
+      <button id="nextUndo">Show the next undo</button>
+      <h3>Up to the first 131,072</h3>
+      <div id="winFirst" class="jumps"></div>
+      <h3>Building the row again below it</h3>
+      <div id="winAgain" class="jumps"></div>
     </div>
     <div id="relay" hidden>
       <ol id="stages" aria-label="Players in order"></ol>
@@ -93,10 +108,20 @@
   <p id="help"></p>
 </aside>
 </div>
+<section id="winNotes" class="panel" hidden>
+  <h2>What you are watching</h2>
+  <div>
+  <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
+  <p><b>It doesn’t always win.</b> It filled the snake in 297 of 500 fresh games, about 59%. The other 203 were lost and are not shown here. These three are simply the first three wins in the order the games were numbered, a rule set before anyone looked at them.</p>
+  <p><b>Two players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. When there is more room, anneal plays. It learned from practice and is also the player that opens the <a href="experts.html#full">full game</a>.</p>
+  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. In won games that comes to about 8 undos per 100 moves. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
+  <p>More in <a href="wiki-story.html#snake">the story so far</a>.</p>
+  </div>
+</section>
 <footer>Raw score counts accepted merges. Attempts count every slide, including those undone.</footer>
 </main>
 <script src="board.js"></script><script src="engine.js"></script>
 <script src="scoreWeights.js"></script><script src="undoWeights.js"></script><script src="score.js"></script>
-<script src="pilot.js"></script><script src="full.js"></script><script src="experts.js"></script>
+<script src="pilot.js"></script><script src="full.js"></script><script src="win-tape.js"></script><script src="wins.js"></script><script src="experts.js"></script>
 </body>
 </html>

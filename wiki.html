@@ -43,6 +43,23 @@
 <li>The solver picks the move with the lowest number. It undoes a tile when that costs less than living with it.</li>
 </ul>
 <p>The first player that kept a route needed about 6,300 undos a game. This one needs 689.</p>
+<h2 id="parts">What is inside</h2>
+<p>The 32 MB file holds three things, and a small program uses them.</p>
+<div class="words"><div class="scroll"><table><thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Kind</th></tr></thead><tbody><tr><th scope="row"><b>Calculated tables</b><br>20.4 million boards, 20 MB</th><td>For tidy boards, how many undos are still to come. Worked out backwards from the end of the game.</td><td>Classical: dynamic programming</td></tr><tr><th scope="row"><b>Learned table</b><br>12 million numbers, 10 MB</th><td>An estimate of the same number for every other board. It adds up twelve small tables, each looking at six cells. It learned by playing practice games.</td><td>Machine learning: reinforcement learning, without a neural net</td></tr><tr><th scope="row"><b>Stored games</b><br>16 won games, 2 MB</th><td>Routes to the full board that the solver can join.</td><td>Recorded games</td></tr><tr><th scope="row"><b>Move chooser</b></th><td>Picks the move with the fewest undos to come, and decides whether a new tile is worth an undo.</td><td>Classical: a fixed rule that uses both tables</td></tr><tr><th scope="row"><b>Route keeper</b></th><td>Checks that a way to the finish is left after every new tile, and has the last word.</td><td>Classical: search</td></tr></tbody></table></div></div>
+<p>A turn goes like this:</p>
+<ol>
+<li>The move chooser looks up every possible move in the tables and plays the best one.</li>
+<li>A random tile appears. If living with it costs more than an undo, the solver takes the move back and tries again.</li>
+<li>If the tile is good enough, the route keeper looks for a way from the new board to the finish. If it finds one, the tile stays. If not, the solver undoes.</li>
+<li>After six tiles in one turn that leave no way on, it plays the next move of its route instead, and waits for a tile that keeps a way open.</li>
+</ol>
+<h2 id="ai">Is it AI?</h2>
+<p>Partly. One of its parts learned from experience, which is machine learning. The rest is calculation and search. There is no neural net in it, and no language model plays the game.</p>
+<p>Earlier players used more AI. The first to win 91% of its games combined 13 GB of exact tables, two neural nets that judged boards, and a large learned table made for high scores. The solver needs none of these, for two reasons:</p>
+<ul>
+<li>It always holds a route, so its estimates no longer have to be perfect to win. A poor estimate costs some undos, not the game.</li>
+<li>It uses one measure, undos to come, from the first move to the last. For the boards it meets most, that number can be calculated and doesn’t have to be learned.</li>
+</ul>
 <h2>How we know</h2>
 <p>The number of games and the pass mark were fixed before the test. It then played 600 new games and won them all. With no losses in 600, it very likely loses fewer than 1 in 200 (95% bound). A separate program followed all 71,557,786 moves with the site’s own rules and found a route after every one.</p>
 <h2>Could it do better?</h2>

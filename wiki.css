@@ -61,3 +61,4 @@ dd{margin:2px 0 0;max-width:68ch}
   nav .group{white-space:nowrap;margin:0;padding:9px 6px 0 14px}
   figure{padding:14px}
 }
+.words td,.words th{text-align:left!important;vertical-align:top}

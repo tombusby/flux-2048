@@ -1,7 +1,7 @@
 'use strict';
 // The small full-snake player: one packed file of weights and small.wasm. Works in a worker, in a page and in Node. See README.md here.
 const SmallPlayer=(()=>{
-  const EVENTS=['moved','won','dead','stuck'],WHO=['sets','joins','doors','back','anneal','route'],HEAD=11;
+  const EVENTS=['moved','won','dead','stuck'],WHO=['sets','joins','doors','back','anneal','route'],HEAD=11,SPACE=152e6;
   class Player{
     constructor(wasm){this.wasm=wasm;}
     static async create(bytes){return new Player((await WebAssembly.instantiate(bytes,{})).instance.exports);}
@@ -9,6 +9,8 @@ const SmallPlayer=(()=>{
     // soon as it is there, which blocks for up to two seconds. progress({received,unpacked,bytes}) after every chunk and part.
     async load(chunks,bytes,progress=()=>{}){
       const head=new Uint8Array(HEAD),room=n=>this.wasm.room(n);
+      // Chrome copies the module's whole memory each time it grows, which doubled the peak. So it takes all it will need at once, and gives it back to itself.
+      room(SPACE);room(1);
       let received=0,unpacked=0,at=0,have=0,size=0; // HAVE of the SIZE bytes of this part are there, from address AT once its head is known
       for await(let chunk of chunks){
         received+=chunk.length;

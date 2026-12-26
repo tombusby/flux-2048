@@ -264,7 +264,7 @@
 <p>For more detail, see <a href="wiki-results.html">results</a>, <a href="wiki-failures.html">what didn’t work</a> and <a href="wiki-limits.html">the limit question</a>.</p>
 
 <h2 id="learned">What we learned about working this way</h2>
-<p>AI assistants wrote the code, ran the experiments and wrote these pages. A person set the goals and gave a nudge now and then. Few nudges were needed, but three of them changed the course:</p>
+<p>AI assistants wrote the code, ran the experiments and wrote these pages. Tom Busby set the goals and gave a nudge now and then. Few nudges were needed, but three of them changed the course:</p>
 <ul>
 <li><b>Never reach a board that can’t be won.</b> The AI was still trying to raise 91% with better play. Seen this way it was a different problem, and the answer was the route.</li>
 <li><b>Dropping old undo rules.</b> They were there for a good reason: a player that rejects every tile but the perfect one isn’t really playing. Once the player was winning without that, they were only in the way. The AI would have kept working around them.</li>
@@ -275,7 +275,7 @@
 <li><b>Set a goal that can be checked.</b> A full board, from any start, with as few undos as possible. That leaves little room for fooling yourself.</li>
 <li><b>Fix the test in advance and use fresh games.</b> Several promising leads vanished that way. The AI was also sure of things that were wrong. It said more training wouldn’t help, and it did.</li>
 <li><b>Give freedom within a few firm limits.</b> It could run experiments, publish and change direction without asking. It could not spend money or touch other work on the computer.</li>
-<li><b>Question the problem, not only the answers.</b> An AI can try many answers quickly. Asking whether it was the right question was where the person made the most difference.</li>
+<li><b>Question the problem, not only the answers.</b> An AI can try many answers quickly. Asking whether it was the right question was where Tom made the most difference.</li>
 </ul>
 <p>It helped that 2048 is cheap to simulate and gives a clear result. Where feedback is slow or vague, we would expect to need more nudges, and would first work on a way to measure progress. This is what we took from one project, not a study.</p>
 <div class="next"><span><a href="wiki.html">← How the solver works</a></span><span><a href="wiki-points.html">Overview →</a></span></div>

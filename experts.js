@@ -1,5 +1,7 @@
 'use strict';
-(()=>{
+// The solver had a tab here until 26 December 2026. Links to it lead to the front page.
+if(/^#full(?:-|$)/i.test(location.hash)) location.replace('index.html'+(/^#full-[0-9a-h]{16}$/i.test(location.hash)?location.hash.replace(/full/i,'board'):''));
+else (()=>{
   const $=id=>document.getElementById(id);
   const num=n=>n.toLocaleString('en-US');
   const recordings={relay:'relay-4010000979',expert:'full-4000000082',random:'full-4000000127',
@@ -31,8 +33,8 @@
   const holes=()=>tuned()?5:3,mix=()=>tuned()?.5:1;
   const featured={expert:1500000037,compact:4294900463};
   const watchHelp='Each replay opens one move before 65,536. Press Step to merge, or jump to a milestone. Moves and spawns are recorded.';
-  const whole=()=>mode==='full',won=()=>mode==='wins';
-  const own=()=>won()?Wins:whole()?FullGame:null; // tabs that run themselves
+  const won=()=>mode==='wins';
+  const own=()=>won()?Wins:null; // the tab that runs itself
   let mode,worker,loaded,tape,late=null,frame,pending=false,running=false,revision=0,timer,deadline;
   const replay=()=>mode==='watch';
   const relay=()=>replay()?$('record').value==='relay':$('model').value==='relay';
@@ -108,7 +110,6 @@
   function reset(){
     revision++;
     pause();
-    FullGame.close();
     Wins.close();
     worker?.terminate();
     worker=loaded=tape=late=null;
@@ -145,7 +146,7 @@
       '. About '+togo+' moves remained. From there tiles are random, and only the latest move can be undone, to redraw its tile, sometimes several times in a row. '+
       'Over all the late boards tested, these two players finish about half their games: 49.6% from planned boards and 44.8% after 40 random turns. '+
       'From this board they won '+record.boardWins+' of '+record.boardGames+'. '+
-      'They can’t be played on the site. For wins from an empty board, by a larger player, see Full snakes.';
+      'They can’t be played on the site. For wins from an empty board, see First full boards.';
     $('about').hidden=false;
     jump('Start',0,'Late board');
     jump('Handover',record.handover);
@@ -235,17 +236,14 @@
   function tab(key,game){
     if(mode===key) return;
     mode=key;
-    for(const id of ['full','wins','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
-    $('interactive').hidden=replay() || whole() || won();
+    for(const id of ['wins','watch','live','gpu']) $(id).setAttribute('aria-pressed',String(id===key));
+    $('interactive').hidden=replay() || won();
     $('winning').hidden=$('winNotes').hidden=$('pace').hidden=!won();
-    $('fullNotes').hidden=$('rate').hidden=!whole();
     $('speed').hidden=!!own();
     document.body.classList.toggle('ownTab',!!own());
-    $('relay').hidden=!whole();
-    $('back').hidden=whole();
     $('recorded').hidden=!replay();
     $('seek').hidden=!replay() && !won();
-    $('heading').textContent=replay()?'Expert replay':key==='gpu'?'GPU student':'Live experts';
+    $('heading').textContent=replay()?'Recorded game':key==='gpu'?'Compact player':'Specialist';
     $('back').textContent=replay() || won()?'Back':'Undo';
     $('speed').value=replay()?5:key==='gpu'?500:100;
     $('help').textContent=replay()?watchHelp:
@@ -253,13 +251,9 @@
     if(replay()) return recording();
     if(won()){
       reset();
-      $('heading').textContent='Full snakes';
+      $('heading').textContent='First full boards';
       $('help').textContent='Space plays and pauses, the left and right arrows step, Home and End go to the start and the finish.';
       return Wins.open(game);
-    }
-    if(whole()){
-      reset();
-      return FullGame.open(game);
     }
     $('seed').value=featured[key==='gpu'?'compact':'expert'];
     $('model').replaceChildren(...(key==='gpu'?['compact','gpu','neural']:['expert','relay']).map(id=>new Option(models[id][0],id)));
@@ -279,10 +273,9 @@
   $('search').onchange=$('policy').onchange=settings;
   $('record').onchange=recording;
   function route(){
-    const board=/^full-([0-9a-h]{16})$/i.exec(location.hash.slice(1))?.[1]; // a board from the classic game
-    if(board) return whole()?FullGame.open(board):tab('full',board);
+    if(/^#full(?:-|$)/i.test(location.hash)) return location.reload(); // see the top of this file
     const key=location.hash.slice(1),win=/^wins(?:-([\w-]+))?$/.exec(key);
-    if(win || !key || !links[key] && !['full','watch','live','gpu'].includes(key)){ // #wins-door-2 opens win-door-2.json
+    if(win || !key || !links[key] && !['watch','live','gpu'].includes(key)){ // #wins-door-2 opens win-door-2.json
       const game=win?.[1];
       if(!won()) tab('wins',game);
       else if(game!==undefined) Wins.open(game);
@@ -293,7 +286,7 @@
     if(mode==='watch') recording();
     else tab('watch');
   }
-  for(const key of ['full','wins','watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key==='wins'?'wins-'+$('win').value:key;};
+  for(const key of ['wins','watch','live','gpu']) $(key).onclick=()=>{tab(key);location.hash=key==='wins'?'wins-'+$('win').value:key;};
   window.addEventListener('hashchange',route);
   function manual(d){
     if(!loaded || replay()) return;
@@ -306,7 +299,7 @@
       const bar=e.target===$('seek'); // the slider handles its own arrows, Home and End
       if(e.code==='Space' && (!e.target.matches('button,a') || e.target===$(mode))){
         e.preventDefault();
-        if(won() || FullGame.ready()) own().play(); // a key alone never starts a download
+        own().play();
       }
       else if(!bar && (e.key==='ArrowRight' || e.key==='ArrowLeft')){e.preventDefault();own().step(e.key==='ArrowRight'?1:-1);}
       else if(!bar && (e.key==='Home' || e.key==='End')){e.preventDefault();own().edge(e.key==='End');}

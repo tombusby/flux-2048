@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play · Flux</title>
+<meta name="description" content="Play 2048, and hand your board to the solver when you get stuck.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div class="site" role="banner"><div><a class="brand" href="index.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux</a><div class="menu" role="navigation" aria-label="Site"><a href="index.html">Watch it solve</a><a href="play.html" aria-current="page">Play</a><a href="wiki.html">How it works</a><a href="wiki-story.html">Story</a><a href="archive.html">Archive</a></div></div></div>
+<main class="game">
+<div class="intro"><h1>How far can you get?</h1></div>
+<div class="layout">
+<section aria-label="Game">
+  <div class="stats">
+    <div><small>Score</small><strong id="score">0</strong></div>
+    <div><small>Best</small><strong id="best">0</strong></div>
+    <div><small>Undos</small><strong id="undos">0</strong></div>
+  </div>
+  <div class="frame"><div id="board" aria-label="Game board"></div>
+    <div id="end" hidden><h2 id="message"></h2><button id="again">New game</button></div></div>
+  <div class="row" id="caption"><span id="event" role="status"></span><span id="peak"></span></div>
+</section>
+<aside>
+  <div class="panel">
+    <h2>Your game</h2>
+    <p>Use the arrow keys or swipe. Two equal tiles merge into one worth double. After each move a new tile appears: a 2 nine times in ten, otherwise a 4.</p>
+    <div class="actions"><button id="undo" title="Undo the last move (Z)">Undo</button><button id="new">New game</button></div>
+    <p>Undo goes back one move, as it does for the solver. Your next move then draws a new random tile.</p>
+  </div>
+  <div class="panel">
+    <h2>Stuck, or curious?</h2>
+    <p>The solver can play on from your board. If it finds a route from there, it goes all the way to the full board.</p>
+    <a class="button" id="handover" href="index.html">Let the solver take over</a>
+  </div>
+</aside>
+</div>
+</main>
+<script src="board.js"></script><script src="engine.js"></script><script src="play.js"></script>
+</body>
+</html>

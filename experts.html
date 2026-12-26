@@ -3,22 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flux · Expert players</title>
+<title>Earlier players · Flux archive</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="experts.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<div class="site" role="banner"><div><a class="brand" href="index.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux</a><div class="menu" role="navigation" aria-label="Site"><a href="index.html">Watch it solve</a><a href="play.html">Play</a><a href="wiki.html">How it works</a><a href="wiki-story.html">Story</a><a href="archive.html" aria-current="true">Archive</a></div></div></div>
 <main>
-<header>
-  <h1><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux <span>Experts</span></h1>
-  <span class="links"><a href="wiki.html">Wiki</a><a href="index.html">← Classic game</a></span>
-</header>
+<header><h1>Earlier players</h1></header>
+<p class="older">These players came before the <a href="index.html">solver</a> on the front page and are weaker. They are kept here as they were. More in the <a href="archive.html">archive</a>.</p>
 <nav aria-label="Player mode">
-  <button id="wins">Full snakes</button>
-  <button id="full">Full game</button>
-  <button id="watch">Replay</button>
-  <button id="live">Live experts</button>
-  <button id="gpu">GPU student</button>
+  <button id="wins">First full boards</button>
+  <button id="watch">Other recordings</button>
+  <button id="live">Specialist</button>
+  <button id="gpu">Compact player</button>
 </nav>
 <div class="layout">
 <section aria-label="Game">
@@ -29,7 +28,6 @@
   </div>
   <div class="frame"><div id="board" aria-label="Game board"></div></div>
   <div class="row" id="caption"><span id="event"></span><span id="peak"></span></div>
-  <div class="row" id="route" hidden><span id="routeText" role="status"></span><small id="routeCost"></small></div>
   <div class="actions">
     <button id="back" title="Previous move">Back</button>
     <button id="play">Play</button>
@@ -44,12 +42,6 @@
       <option value="1">1 / s</option><option value="5" selected>5 / s</option>
       <option value="25">25 / s</option><option value="100">100 / s</option>
       <option value="500">500 / s</option><option value="minute">Whole game in 1 min</option>
-    </select>
-    <select id="rate" aria-label="Speed, in moves per second" hidden>
-      <option value="1">1 / s</option><option value="5">5 / s</option>
-      <option value="25">25 / s</option><option value="100">100 / s</option>
-      <option value="500">500 / s</option><option value="2000" selected>Whole game in 1 min</option>
-      <option value="max">As fast as it goes</option>
     </select>
   </div>
   <input id="seek" type="range" min="0" max="1" value="0" aria-label="Replay position">
@@ -83,21 +75,6 @@
       <h3>Building the row again below it</h3>
       <div id="winAgain" class="jumps"></div>
     </div>
-    <div id="relay" hidden>
-      <p id="fullSize"></p>
-      <progress id="fullBar" max="1" value="0" aria-label="Loading the player" hidden></progress>
-      <p id="fullText"></p>
-      <button id="fullStop" hidden>Stop loading</button>
-      <label for="total" class="row">Tile total<span id="totalText"></span></label>
-      <progress id="total" max="262140" value="0"></progress>
-      <ol id="stages" aria-label="Milestones"></ol>
-      <label id="originBox" hidden>Start from<select id="origin">
-        <option value="empty">Empty board</option><option value="own">Your board from the classic game</option>
-      </select></label>
-      <label>Game seed<span class="seed"><input type="number" id="fullSeed" min="0" max="4294967295" step="1" required><button id="fullShuffle">Random</button></span></label>
-      <button id="fullStart">Start this seed</button>
-      <p id="fullBy"></p>
-    </div>
     <div id="interactive" hidden>
       <label>Player<select id="model"></select></label>
       <label>AI recovery<select id="policy">
@@ -112,32 +89,16 @@
       <p id="size"></p>
     </div>
     <p id="notice" role="status"></p>
-    <a id="watchInstead" href="experts.html#wins-door-0" hidden>Watch recorded full snakes →</a>
   </div>
   <p id="help"></p>
 </aside>
 </div>
-<section id="fullNotes" class="panel" hidden>
-  <h2>A player you can run</h2>
-  <div>
-  <p><b>It plays on your device.</b> Every game here is new: a random board, random tiles and nothing recorded. The same seed gives the same game again.</p>
-  <p><b>It never gives up its way to the finish.</b> Every game starts winnable. So the player never accepts a tile that leaves it no way to the full snake. From the first move it holds a complete route: slides and tiles that lead from this board to the finish. If a new tile is not on the route, it looks for a way back to it, or to another route. If it finds none, it undoes the move and draws again.</p>
-  <p><b>Tested: no losses in 600 games.</b> It filled the snake in 600 of 600 fresh games. With that result it very likely loses fewer than 1 game in 200 (95% bound). A test can’t show more than that.</p>
-  <p><b>Argued: it should not lose at all.</b> The next tile on the route can always come, so sooner or later a tile comes that it can keep. Each one it keeps brings the finish closer. This assumes that the latest move can be undone without limit, that tiles are truly random and that the program has no mistakes. We can test the last two, but we haven’t proved them.</p>
-  <p><b>Short pauses are normal.</b> Now and then the search for a way on takes a moment, up to 3.1 seconds in our test on a PC and longer on a slow device. The row under the board says so. It also plays whole games on a phone.</p>
-  <p><b>Your own board may have no known route.</b> If you bring one from the classic game, the player says whether it found a route. If not, it plays on without one and looks again from time to time. Until it finds one, it can lose. Putting an untidy board in order can take minutes of searching.</p>
-  <p><b>How it chooses.</b> For millions of boards that good play meets, the file holds how many undos are still to come in the current stretch of the game, worked out in advance. For all other boards a learned table gives an estimate. The player picks the slide with the lowest number, and undoes a tile when that is cheaper than living with it.</p>
-  <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. A typical game takes about 630 undos, or 6 per 1,000 moves, and the average is 689. The first player here that kept a route needed about 6,200. When more than four cells are empty, it undoes only if that should save more than ten undos later. Now and then the board falls out of order and a game takes far longer: 8 of the 600 needed more than 2,000 undos, the worst 5,681.</p>
-  <p><b>The <a href="experts.html#wins">recordings</a> show an earlier player.</b> It had no route in hand, needed 13 GB of tables and won 91% of 300 games.</p>
-  <p>More in <a href="wiki-story.html#fewer">the story so far</a>.</p>
-  </div>
-</section>
 <section id="winNotes" class="panel" hidden>
   <h2>What you are watching</h2>
   <div>
   <p><b>These are recordings.</b> This player can’t run here: it needs 13 GB of tables plus two sets of learned values, far too much for a web page. Each game starts from an empty board with two small tiles, and every new tile is random.</p>
   <p><b>It wins most games, not all.</b> It filled the snake in 273 of 300 fresh games, 91%. The other 27 were lost and are not shown here. The three wins are simply the first three in the order the games were numbered, a rule set before anyone looked at them.</p>
-  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. A much smaller player, which also keeps a route to the finish, <a href="experts.html#full">runs on your own device</a>.</p>
+  <p><b>Three players share each game.</b> When the big tiles leave little room, exact tables play: the best slide for each position was worked out in advance. Before that, Tidier plays. It taught itself to bring the board into an order the tables can take over. Anneal plays when there is most room, and steps in when the others see no good move. The much smaller <a href="index.html">solver</a>, which also keeps a route to the finish, runs on your own device.</p>
   <p><b>The earlier player</b> had no Tidier and won 297 of 500 games, 59%. The first of its wins is still in the list. The two players were tested on different starting boards, so this is not a game-by-game comparison.</p>
   <p><b>Undo takes back one move only.</b> The next tile is then drawn at random again, and that can be repeated. In these games it was used only when four or fewer cells were empty, or when the new tile had ended the game. Won games take about 5 undos per 100 moves, where the earlier player took 8. At up to 5 steps a second you see each one: the unwanted tile gets a red outline, then the board goes back.</p>
   <p>More in <a href="wiki-story.html#tidier">the story so far</a>.</p>
@@ -147,6 +108,6 @@
 </main>
 <script src="board.js"></script><script src="engine.js"></script>
 <script src="scoreWeights.js"></script><script src="undoWeights.js"></script><script src="score.js"></script>
-<script src="pilot.js"></script><script src="full.js"></script><script src="win-tape.js"></script><script src="wins.js"></script><script src="experts.js"></script>
+<script src="pilot.js"></script><script src="win-tape.js"></script><script src="wins.js"></script><script src="experts.js"></script>
 </body>
 </html>

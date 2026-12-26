@@ -1,97 +1,96 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flux · Neural tile puzzle</title>
+<title>Flux · A 2048 player that fills the whole board</title>
+<meta name="description" content="Watch a computer player take 2048 from an empty board to 131,072 and a full board, in your browser.">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
+<div class="site" role="banner"><div><a class="brand" href="index.html"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux</a><div class="menu" role="navigation" aria-label="Site"><a href="index.html" aria-current="page">Watch it solve</a><a href="play.html">Play</a><a href="wiki.html">How it works</a><a href="wiki-story.html">Story</a><a href="archive.html">Archive</a></div></div></div>
 <main>
-<header>
-<h1><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#6246eb"/><path d="M7 23h7l5-12 5 20 4-11h7" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Flux</h1>
-<div class="actions"><button id="undo" title="Undo last move (Z)">Undo</button><button id="new"><span aria-hidden="true">↻</span> New game</button></div>
-</header>
-<div class="layout">
-<section>
-<div class="stats">
-<div><small>Score</small><strong id="score">0</strong></div>
-<div><small>Best finish</small><strong id="best">0</strong></div>
-<div><small>Moves</small><strong id="moves">0</strong></div>
+<div class="intro">
+  <h1>This player takes 2048 all the way to the end</h1>
+  <p>Most games of 2048 stop at a 2048 tile, or soon after. This one goes on until the board can hold no more: 131,072, 65,536 and so on down to 4, one tile in every cell. Press the button and watch it get there from two small tiles.</p>
 </div>
-<p class="instructions" id="scoreInfo"></p>
-<div class="frame">
-<div id="board" aria-label="Game board"></div>
-<div id="end" hidden><h2 id="message"></h2><button id="resume"></button></div>
-</div>
-<p class="instructions">Use <b>arrow keys</b> or <b>swipe</b> to slide. Merge equal tiles to score points.</p>
-<div class="panel goal">
-<div class="row"><h2>Snake tracker</h2><strong id="chain"></strong></div>
-<p>Counts tiles in a zigzag from the highest tile in a corner. Each tile must be half the previous one.</p>
-<small id="record"></small>
-<p id="experiment">Score only learns from final scores. The tracker just observes.</p>
-<a class="watch" href="replay.html" target="_blank" rel="noopener">Watch the 16,384 merge ↗</a>
-<button id="replay">Replay game 47 · moves 910–930</button>
-</div>
+<div class="layout solver">
+<section class="panel control" aria-label="Controls">
+  <div class="row"><h2>The solver</h2><small id="status">Not loaded</small></div>
+  <p id="handoff"></p>
+  <div class="actions"><button id="play">Watch it play</button><button id="step">Step →</button></div>
+  <progress id="fullBar" max="1" value="0" aria-label="Loading the solver" hidden></progress>
+  <p id="fullText"></p>
+  <button id="fullStop" hidden>Stop loading</button>
+  <p id="notice" role="status"></p>
+  <a id="watchInstead" href="experts.html#wins-door-0" hidden>Watch a recorded game instead →</a>
+  <label class="speed">Speed<select id="rate">
+    <option value="1">1 move a second</option><option value="5">5 moves a second</option>
+    <option value="25">25 moves a second</option><option value="100">100 moves a second</option>
+    <option value="500">500 moves a second</option><option value="2000" selected>Whole game in a minute</option>
+    <option value="max">As fast as it goes</option>
+  </select></label>
 </section>
-<aside>
-<div class="panel">
-<div class="row"><h2>Neural pilot</h2><small id="status">Idle</small></div>
-<a class="watch" href="experts.html">Watch 65,536 · Try the experts &amp; GPU student →</a>
-<a class="watch" href="experts.html#full">Run a player that always keeps a way to the full board →</a>
-<a class="watch" id="handover" href="experts.html#full">Let it play on from your board →</a>
-<a class="watch" href="experts.html#wins">Watch a full snake built from an empty board →</a>
-<a class="watch" href="wiki.html">How the players work · Wiki →</a>
-<a class="watch" href="changelog.html">What’s new · Changelog →</a>
-<label class="row setting">Player<select id="player"><option value="wide">5 cells · 350k</option><option value="six">6 cells · 395.4k (165 MB)</option><option value="long">Dense · 62k</option><option value="extended">4 cells · 270k</option><option value="quad">4 cells · 170k</option><option value="deep70">Dense · λ 0.70</option><option value="deep95">Dense · λ 0.95</option><option value="sym">Dense · symmetry</option><option value="pairs">2 cells · 100k</option><option value="score">2 cells · 30k</option><option value="snake">Snake · self-play</option><option value="classic">Original MLP</option></select></label>
-<p id="loading" class="instructions" role="status" hidden></p>
-<div class="network">
-<canvas id="net" width="600" height="284" aria-label="Neural network showing activations for the suggested move"></canvas>
-<div class="row" id="legend"></div>
+<section class="view" aria-label="Game">
+  <div class="stats">
+    <div><small id="scoreLabel">Score</small><strong id="score">0</strong></div>
+    <div><small>Undos</small><strong id="undos">0</strong></div>
+    <div hidden><small>Attempts</small><strong id="attempts">0</strong></div>
+  </div>
+  <div class="frame"><div id="board" aria-label="Game board"></div></div>
+  <div class="row" id="caption"><span id="event"></span><span id="peak"></span></div>
+  <div class="row" id="route"><span id="routeText" role="status"></span><small id="routeCost"></small></div>
+</section>
+<section class="panel progress" aria-label="Progress">
+  <label for="total" class="row" id="totalRow">Progress<span id="totalText"></span></label>
+  <progress id="total" max="262140" value="0"></progress>
+  <ol id="stages" aria-label="Milestones"></ol>
+  <details class="options"><summary>More options</summary>
+    <label id="originBox" hidden>Start from<select id="origin">
+      <option value="empty">Empty board</option><option value="own">Your own board</option>
+    </select></label>
+    <label>Game number<span class="seed"><input type="number" id="fullSeed" min="0" max="4294967295" step="1" required><button id="fullShuffle">Random</button></span></label>
+    <button id="fullStart">Start this game</button>
+    <p>The same number always gives the same game.</p>
+    <p id="fullBy"></p>
+    <p id="fullSize"></p>
+    <p id="help"></p>
+  </details>
+</section>
 </div>
-<div class="row"><small>Move ratings</small><span id="suggest"></span></div>
-<div id="ratings"></div>
-<div class="actions"><button id="play">▶ Auto-play</button><button id="step">Step →</button></div>
-<div class="row setting"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="100" value="6"><output id="rate"></output></div>
-<label class="row setting">Lookahead<input type="checkbox" id="search" checked></label>
-<div id="guidance"><label class="row setting">Favor snake order<input type="checkbox" id="steer"></label></div>
-<div id="retryPanel">
-<label class="row setting">AI undo<input type="checkbox" id="retry"></label>
-<p class="instructions" id="retryInfo"></p>
-</div>
-</div>
-<div class="panel bonus">
-<label class="row"><h2>Flux bonus</h2><input type="checkbox" id="bonus"></label>
-<div id="meter"></div>
-<div id="hint">Every 8th merge skips a tile spawn.</div>
-</div>
-</aside>
-</div>
-<section class="panel study" id="study" hidden>
-<div class="row"><h2>Playing style</h2><small>200 games · unassisted</small></div>
-<div class="studyGrid">
-<div>
-<label for="focus">Tile to track</label>
-<select id="focus"><option value="0">Largest</option><option value="1">Half the largest</option><option value="2">One quarter</option><option value="3">One eighth</option></select>
-<div id="heat" aria-label="Tile location frequencies"></div>
-</div>
-<div>
-<p id="description"></p>
-<dl>
-<div><dt>Average score</dt><dd id="avg"></dd></div>
-<div><dt>Reached 4096 or higher</dt><dd id="reached"></dd></div>
-<div><dt>Built an 8+ tile snake</dt><dd id="runs"></dd></div>
-<div><dt>Longest snake</dt><dd id="longest"></dd></div>
-</dl>
-<p>These results use the same starting seeds for every player, with retries, steering and lookahead off. The map counts boards with a peak of at least 256 and the selected tile present. Ties split the count.</p>
-</div>
-</div>
-<div id="training" hidden>
-<div class="row"><small>Training score</small><span id="batch"></span></div>
-<div id="curve"></div>
-<div class="row"><span id="first"></span><span id="last"></span></div>
-</div>
+
+<section class="facts" aria-label="Test results">
+  <div><strong>600 of 600</strong><span>test games filled the whole board, each from a fresh random start</span></div>
+  <div><strong>About 119,000</strong><span>moves in a game. At 25 a second that takes 80 minutes.</span></div>
+  <div><strong>689</strong><span>undos a game on average, about 6 for every 1,000 moves</span></div>
+</section>
+
+<section class="text">
+  <h2>How it does it</h2>
+  <div class="steps">
+    <div class="panel"><h3>1. It always knows a way to the end</h3><p>Every game starts winnable. From the first move the solver holds a complete route to the full board, and it never keeps a new tile that would leave it without one.</p></div>
+    <div class="panel"><h3>2. It may undo, one move back</h3><p>If a new tile is bad, it takes back its latest move and a new random tile is drawn. It can’t choose the tile, look ahead at it or go back further.</p></div>
+    <div class="panel"><h3>3. It keeps undos rare</h3><p>For millions of boards it knows in advance how many undos are still to come. It picks the move with the fewest and undoes only when that costs less than living with the tile.</p></div>
+  </div>
+  <p class="more"><a href="wiki.html">How it works, in more detail →</a></p>
+</section>
+
+<section class="text questions">
+  <h2>Good questions</h2>
+  <details><summary>Isn’t undoing cheating?</summary><p>It is a different game from 2048 without undo, and the results can’t be compared with programs that never undo. Without it, one unlucky tile near the end is enough to lose. We kept the rule tight: only the latest move, and the new tile is random. The solver keeps about 99 of every 100 tiles as they come.</p></details>
+  <details><summary>Does it always win?</summary><p>It won all 600 games of its test, so it very likely loses fewer than 1 in 200 (95% bound). There is also an argument that it should never lose: the next tile of its route can always come up, so sooner or later it gets one it can keep. That assumes unlimited undos, truly random tiles and a program without mistakes. The last two are tested, not proved.</p></details>
+  <details><summary>Why did it pause, or suddenly undo a lot?</summary><p>Now and then it has to search for a way on. That took up to 3.1 seconds in our test on a PC and can take longer on a slow device. About 1 game in 75 falls out of order and needs more than 2,000 undos. The worst took 5,681.</p></details>
+  <details><summary>Can it finish my own game?</summary><p>Often. <a href="play.html">Play a while</a>, then press “Let the solver take over”. It says whether it has found a route from your board. If it hasn’t, it plays on and keeps looking, but until it finds one it can lose. A very untidy board can take it minutes.</p></details>
+  <details><summary>Does it run on a phone?</summary><p>Yes. It is a 32 MB download and runs on your own device. Nothing is downloaded until you press the button.</p></details>
+</section>
+
+<section class="panel yours">
+  <div><h2>Your turn</h2><p>Play it yourself. When you get stuck, hand your board to the solver.</p></div>
+  <a class="button" href="play.html">Play the game</a>
 </section>
 </main>
-<script src="board.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="weights.js"></script><script src="snake.js"></script><script src="scoreWeights.js"></script><script src="pairWeights.js"></script><script src="quadWeights.js"></script><script src="undoWeights.js"></script><script src="score.js"></script><script src="extendedWeights.js"></script><script src="deep.js"></script><script src="deep70Weights.js"></script><script src="deep95Weights.js"></script><script src="symWeights.js"></script><script src="wide.js"></script><script src="wideWeights.js"></script><script src="longWeights.js"></script><script src="six.js"></script><script src="sixBundle.js"></script><script src="report.js"></script><script src="app.js"></script>
-</body></html>
+<script src="board.js"></script><script src="engine.js"></script><script src="full.js"></script><script src="home.js"></script>
+</body>
+</html>

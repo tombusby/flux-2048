@@ -1,5 +1,5 @@
 'use strict';
-// The "Full game" tab: the small full-snake player (six/small) on the visitor's own device.
+// The front page: the solver (six/small, six/few) on the visitor's own device. site/home.js connects it to the page.
 // It is downloaded only on request. small-worker.js plays, some seconds ahead of what is shown, and reports every draw. This file
 // shows them at the chosen speed and plays along with the site's own rules: that gives the score, the milestones and the undone tiles.
 // The player holds a route to the full snake: it keeps a new tile only if a route remains (six/safe). Looking for one can take
@@ -9,8 +9,9 @@ const FullGame=(()=>{
   const num=n=>n.toLocaleString('en-US'),mb=n=>Math.round(n/1e6)+' MB';
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   const goals=[[15],[16],[17],[17,16],[17,16,15],[17,16,15,14],[17,16,15,14,13]];
-  const usual='One player makes every move: it picks the slide that should need the fewest undos from here to the finish.';
-  const onRoute='The route itself: six new tiles in a row left no way on, so it plays the next slide of its route.';
+  const usual='It picks the move that should need the fewest undos from here to the full board.';
+  const onRoute='Six new tiles in a row left no way on, so it plays the next move of its route.';
+  const finished=[17,16,15,14,10,11,12,13,9,8,7,6,2,3,4,5]; // shown before the first game: what it is all about
   const names=['sets','joins','doors','back','anneal','route']; // as numbered by the worker
   let info,worker,ready=false,loading=false,share=0,open=false,given=null;
   // GOAL: the move the worker was asked to play to, MADE: the one it has reached. QUEUE: draws the worker has reported, oldest first. BASE: the game as shown so far. UNDO: the other half of a tile shown before it is undone.
@@ -24,7 +25,7 @@ const FullGame=(()=>{
     if(!open) return;
     const p=$('play');
     p.disabled=!info || loading;
-    p.textContent=loading?'Loading '+Math.floor(100*share)+'%':!ready?(info?'Load player · '+mb(info.bytes):'Load player'):over?'Another game':running?'Pause':'Play';
+    p.textContent=loading?'Loading '+Math.floor(100*share)+'%':!ready?(info?'Watch it play · '+mb(info.bytes):'Watch it play'):over?'Another game':running?'Pause':'Play';
     $('step').disabled=!ready || over;
     $('fullStart').disabled=!ready;
     $('fullStop').hidden=$('fullBar').hidden=!loading;
@@ -34,11 +35,11 @@ const FullGame=(()=>{
   }
   function describe(){
     $('fullSize').textContent=!info?'':ready?'Loaded. It stays in memory until you close this page.':
-      'The player is one file of '+mb(info.bytes)+'. Nothing is downloaded until you press Load. Unpacking then takes '+
+      'The player is one file of '+mb(info.bytes)+'. Nothing is downloaded until you press the button. Unpacking then takes '+
       (info.seconds>=30?'about a minute':'about '+info.seconds+' seconds')+' on a PC, longer on a phone. It needs about '+info.peak+' MB of free memory for that and '+info.memory+' MB while playing.';
   }
   function stages(){
-    const names=goals.map((g,i)=>(i<3?'First ':'')+num(2**g.at(-1))+(i<3?'':' again')).concat('Full snake');
+    const names=goals.map((g,i)=>(i<3?'First ':'')+num(2**g.at(-1))+(i<3?'':' again')).concat('Full board');
     const met=base?.met ?? [];
     $('stages').replaceChildren(...names.map((name,i)=>{
       const li=document.createElement('li'),b=document.createElement('b');
@@ -52,7 +53,8 @@ const FullGame=(()=>{
   }
   const drew=s=>Flux.directions[s.direction]+', new '+2**s.rank;
   function caption(s){
-    if(s.over) return s.event==='won'?'Full snake at move '+num(s.moves):'Lost at move '+num(s.moves)+(s.event==='stuck'?' · board too full to finish':' · no slide left');
+    if(s.goal) return 'The goal: a full board';
+    if(s.over) return s.event==='won'?'Full board at move '+num(s.moves):'Lost at move '+num(s.moves)+(s.event==='stuck'?' · board too full to finish':' · no slide left');
     if(!s.kind) return s.given?'Your board':'Opening board';
     if(s.kind==='try') return 'Move '+num(s.moves)+' · '+drew(s)+' · will be undone';
     if(s.kind==='undo') return 'Undo'+(s.retries>1?' '+s.retries+' in a row':'')+' · back to move '+num(s.moves);
@@ -64,24 +66,25 @@ const FullGame=(()=>{
     paintBoard($('board'),quick?{board:s.board}:s);
     $('board').classList.toggle('undoing',!quick && s.kind==='undo');
     if(!quick && s.kind==='try') $('board').children[s.added].classList.add('doomed');
-    const mass=s.board.reduce((a,v)=>a+(v?2**v:0),0),peak=num(2**Math.max(...s.board));
+    const mass=s.goal?0:s.board.reduce((a,v)=>a+(v?2**v:0),0),peak=num(2**Math.max(...s.board));
     $('scoreLabel').textContent=s.given?'Points gained':'Score';
     $('score').textContent=num(s.score);
     $('attempts').textContent=num(s.attempts);
     $('undos').textContent=num(s.undos);
     route();
-    $('peak').textContent='Peak '+peak;
+    $('peak').textContent=s.goal?'':'Highest tile '+peak;
     $('event').textContent=caption(s);
     $('total').value=mass;
-    $('totalText').textContent=num(mass)+' of 262,140';
-    $('handoff').textContent=s.who==='route'?onRoute:s.who?usual:ready?'Ready to play.':'Load the player to start.';
+    $('totalText').textContent=Math.floor(100*mass/262140)+'%';
+    $('totalText').title='Sum of all tiles: '+num(mass)+' of 262,140';
+    $('handoff').textContent=s.who==='route'?onRoute:s.who?usual:ready?'Ready to play.':s.given?'It plays on from your board, on your own device.':'It plays a new random game on your own device, from two small tiles to the full board.';
     if($('stages').childElementCount!==goals.length+1 || $('stages').dataset.key!==stageKey()){
       $('stages').dataset.key=stageKey();
       stages();
     }
     if(s.over){
-      $('notice').textContent=(s.event==='won'?'The full snake: all 16 cells, 131,072 down to 8 and 4.':
-        (s.event==='stuck'?'Lost: too much on the board to finish the snake.':'Lost: no slide left.')+' Largest tile '+peak+', tile total '+num(mass)+'.')+
+      $('notice').textContent=(s.event==='won'?'The board is full: 131,072 down to 8 and 4.':
+        (s.event==='stuck'?'Lost: too much on the board to fill it.':'Lost: no slide left.')+' Largest tile '+peak+', tile total '+num(mass)+'.')+
         ' '+num(s.moves)+' moves and '+num(s.undos)+' undos'+(base.check?', '+num(s.waits)+' of them to keep a route.':'.');
       $('fullBy').textContent=(s.forced?num(s.forced)+(s.forced===1?' move was':' moves were')+' the route’s own. ':'')+
         'This visit: '+tally.won+' won, '+tally.lost+' lost.';
@@ -92,6 +95,7 @@ const FullGame=(()=>{
   // What the player holds, or what it is doing while nothing moves.
   function route(){
     if(!open) return;
+    $('route').hidden=!!view?.goal && !late;
     const on=ready && base,own=$('origin').value==='own' && given;
     const text=late?(!base?own?'Looking for a route from your board…':'One moment…':base.check?'Looking for a way on…':'Looking for a route from here…'):
       !on?'Holds a route to the finish':view?.over && view.event==='won'?'Route to the finish: done':base.check?'Route to the finish: held':
@@ -154,7 +158,7 @@ const FullGame=(()=>{
     if(data.type==='progress'){
       share=.2*data.received/data.bytes+.8*data.unpacked/data.bytes;
       if(open) $('fullText').textContent=data.received<data.bytes?'Downloading: '+(data.received/1e6).toFixed(1)+' of '+mb(data.bytes):
-        'Unpacking: '+Math.floor(100*data.unpacked/data.bytes)+'%. You can look at another tab of this page meanwhile.';
+        'Unpacking: '+Math.floor(100*data.unpacked/data.bytes)+'%';
       return controls();
     }
     if(data.type==='error') return fail(data.message);
@@ -325,7 +329,7 @@ const FullGame=(()=>{
     $('notice').textContent=(was?'The player could not be loaded. ':'The player stopped. ')+
       (memory?'This device probably has too little free memory: it needs about '+info.peak+' MB. Closing other tabs may help.':
         /fetch|network|returned|complete/i.test(message)?'The download did not finish. Check your connection and try again.':message)+
-      ' You can also watch recorded games instead.';
+      ' You can also watch a recorded game instead.';
     $('watchInstead').hidden=false;
     controls();
   }
@@ -341,15 +345,12 @@ const FullGame=(()=>{
     const own=read(board);
     if(own) given=own;
     $('originBox').hidden=!given;
-    $('route').hidden=false;
     if(own) $('origin').value='own';
-    $('heading').textContent='Full game';
-    $('help').textContent='Space plays and pauses, the right arrow shows the next step. At 5 steps a second or slower you see every undo.';
-    $('roles').hidden=true; // one player, no turns to show
+    $('help').textContent='Space plays and pauses, the right arrow shows the next step. At 5 moves a second or slower you see every undo.';
     if(!$('fullSeed').value) shuffle();
     if(own && ready) return begin();
     const fresh=!view || own;
-    show(fresh?{board:own ?? Flux.start(Math.random,false).board,score:0,moves:0,undos:0,attempts:0,given:!!own}:view);
+    show(fresh?{board:own ?? finished,score:0,moves:0,undos:0,attempts:0,given:!!own,goal:!own}:view);
     controls();
     describe();
     if(info) return;
@@ -359,7 +360,7 @@ const FullGame=(()=>{
       info=await r.json();
     }catch{
       if(!open) return;
-      $('notice').textContent='Could not find the player. Reload the page to try again, or watch recorded games instead.';
+      $('notice').textContent='Could not find the solver. Reload the page to try again, or watch a recorded game instead.';
       $('watchInstead').hidden=false;
     }
     if(!open) return;
@@ -372,7 +373,6 @@ const FullGame=(()=>{
     open=false;
     $('watchInstead').hidden=$('route').hidden=true;
     $('board').classList.remove('undoing');
-    $('roles').hidden=false;
   }
   $('fullShuffle').onclick=shuffle;
   $('fullStart').onclick=begin;

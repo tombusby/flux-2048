@@ -28,6 +28,7 @@ nav button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentCol
 #searchBox[hidden]{display:none}
 #searchBox:has(input:disabled){opacity:.6}
 #relay[hidden],#roles[hidden]{display:none}
+#roles[hidden]+#handoff{margin-top:12px}
 #stages{list-style:none;margin:16px 0 0;padding:0}
 #stages li{position:relative;padding:0 0 13px 26px;font-size:14px;line-height:1.4;color:#585a71}
 #stages li::before{content:"";position:absolute;left:3px;top:4px;width:9px;height:9px;border-radius:50%;border:2px solid #a5a6bd;background:white}
@@ -59,12 +60,11 @@ label select{cursor:pointer;padding:12px 8px;font-size:15px}
 #jumps button,.jumps button{text-align:left;padding:10px 12px;font-size:15px}
 #jumps span,.jumps span{display:block;font-size:12px;margin-top:3px}
 #jumps .highlight,.jumps .highlight{background:#efebff;color:#5839d7;border-color:#c5b7ff}
-#speed[hidden],#pace[hidden],#winning[hidden],#winNotes[hidden],#fullNotes[hidden],#rate[hidden],#originBox[hidden],#watchInstead[hidden],#fourth[hidden]{display:none}
+#speed[hidden],#pace[hidden],#winning[hidden],#winNotes[hidden],#fullNotes[hidden],#rate[hidden],#originBox[hidden],#watchInstead[hidden]{display:none}
 #pace,#rate{max-width:46%}
 #watchInstead{display:block;margin-top:10px;color:var(--accent);font-weight:650;font-size:14px}
 #fullBar{width:100%;height:9px;accent-color:var(--accent);margin-top:12px}
 #fullStop{width:100%;margin-top:10px}
-#roles #fourth.active{background:#ffc2d4;color:#5a1530}
 .ownTab #board{touch-action:auto}
 #board.undoing{outline:4px solid #c2413b;outline-offset:3px}
 .doomed{box-shadow:0 0 0 4px #c2413b;text-decoration:line-through}

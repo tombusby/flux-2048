@@ -9,14 +9,8 @@ const FullGame=(()=>{
   const num=n=>n.toLocaleString('en-US'),mb=n=>Math.round(n/1e6)+' MB';
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   const goals=[[15],[16],[17],[17,16],[17,16,15],[17,16,15,14],[17,16,15,14,13]];
-  const players={ // the worker's names: button here, line below it
-    sets:['first','Stored moves: a board it knows, with the best slide worked out in advance.'],
-    joins:['first','The large tiles are joining up the row.'],
-    doors:['third','Tidier is playing: some room, and it steers towards a board with a stored move.'],
-    back:['fourth','Way back: the board is not a stored one, so it looks for a route back to one.'],
-    anneal:['second','Anneal is playing: it plays when there is most room, or when the others see no good move.'],
-    route:['','The route itself: six new tiles in a row left no way on, so it plays the next slide of its route.']
-  };
+  const usual='One player makes every move: it picks the slide that should need the fewest undos from here to the finish.';
+  const onRoute='The route itself: six new tiles in a row left no way on, so it plays the next slide of its route.';
   const names=['sets','joins','doors','back','anneal','route']; // as numbered by the worker
   let info,worker,ready=false,loading=false,share=0,open=false,given=null;
   // GOAL: the move the worker was asked to play to, MADE: the one it has reached. QUEUE: draws the worker has reported, oldest first. BASE: the game as shown so far. UNDO: the other half of a tile shown before it is undone.
@@ -80,20 +74,17 @@ const FullGame=(()=>{
     $('event').textContent=caption(s);
     $('total').value=mass;
     $('totalText').textContent=num(mass)+' of 262,140';
-    const who=players[s.who];
-    for(const id of ['first','second','third','fourth']) $(id).classList.toggle('active',!!who && id===who[0]);
-    $('handoff').textContent=who?who[1]:ready?'Ready to play.':'Load the player to start.';
+    $('handoff').textContent=s.who==='route'?onRoute:s.who?usual:ready?'Ready to play.':'Load the player to start.';
     if($('stages').childElementCount!==goals.length+1 || $('stages').dataset.key!==stageKey()){
       $('stages').dataset.key=stageKey();
       stages();
     }
     if(s.over){
-      const by=s.by,part=(name,...ids)=>name+' '+num(ids.reduce((a,i)=>a+by[i].moves,0));
       $('notice').textContent=(s.event==='won'?'The full snake: all 16 cells, 131,072 down to 8 and 4.':
         (s.event==='stuck'?'Lost: too much on the board to finish the snake.':'Lost: no slide left.')+' Largest tile '+peak+', tile total '+num(mass)+'.')+
         ' '+num(s.moves)+' moves and '+num(s.undos)+' undos'+(base.check?', '+num(s.waits)+' of them to keep a route.':'.');
-      $('fullBy').textContent='Moves: '+[part('stored','sets','joins'),part('Tidier','doors'),part('way back','back'),part('anneal','anneal'),'the route itself '+num(s.forced)].join(', ')+
-        '. This visit: '+tally.won+' won, '+tally.lost+' lost.';
+      $('fullBy').textContent=(s.forced?num(s.forced)+(s.forced===1?' move was':' moves were')+' the route’s own. ':'')+
+        'This visit: '+tally.won+' won, '+tally.lost+' lost.';
     }
   }
   const stageKey=()=>game+'/'+(base?.met.length ?? 0)+'/'+over+'/'+ready;
@@ -145,7 +136,7 @@ const FullGame=(()=>{
         if(base.board.some((v,i)=>v!==c.board[i])) throw Error('The player and the page show different boards.');
         queue.shift();
         if(c.event==='won') base.met[goals.length]=base.moves;
-        if(c.over) return {...now(),over:true,event:c.event,by:c.by,forced:c.forced};
+        if(c.over) return {...now(),over:true,event:c.event,forced:c.forced};
       }
       if(moved) return now();
     }
@@ -354,10 +345,7 @@ const FullGame=(()=>{
     if(own) $('origin').value='own';
     $('heading').textContent='Full game';
     $('help').textContent='Space plays and pauses, the right arrow shows the next step. At 5 steps a second or slower you see every undo.';
-    $('first').hidden=$('third').hidden=$('fourth').hidden=false;
-    $('roles').querySelector('b').hidden=true;
-    $('first').textContent='Stored';
-    $('second').textContent='Anneal';
+    $('roles').hidden=true; // one player, no turns to show
     if(!$('fullSeed').value) shuffle();
     if(own && ready) return begin();
     const fresh=!view || own;
@@ -384,7 +372,7 @@ const FullGame=(()=>{
     open=false;
     $('watchInstead').hidden=$('route').hidden=true;
     $('board').classList.remove('undoing');
-    $('fourth').hidden=$('third').hidden=true;
+    $('roles').hidden=false;
   }
   $('fullShuffle').onclick=shuffle;
   $('fullStart').onclick=begin;

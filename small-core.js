@@ -1,7 +1,7 @@
 'use strict';
 // The small full-snake player: one packed file of weights and small.wasm. Works in a worker, in a page and in Node. See README.md here.
 const SmallPlayer=(()=>{
-  const EVENTS=['moved','won','dead','stuck'],WHO=['sets','joins','doors','back','anneal','route'],HEAD=11,SPACE=152e6;
+  const EVENTS=['moved','won','dead','stuck'],WHO=['sets','joins','doors','back','anneal','route'],HEAD=11,SPACE=175e6;
   class Player{
     constructor(wasm){this.wasm=wasm;}
     static async create(bytes){return new Player((await WebAssembly.instantiate(bytes,{})).instance.exports);}

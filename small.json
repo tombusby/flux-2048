@@ -1,13 +1,13 @@
 {
- "version": "18efc9bbdff2",
- "bytes": 24646029,
- "seconds": 3,
- "peak": 230,
- "memory": 270,
+ "version": "84ca5ba5e178",
+ "bytes": 31732302,
+ "seconds": 4,
+ "peak": 260,
+ "memory": 290,
  "files": {
-  "small.wasm": "8a459c86cf28734d3683fa80fdc908e3d574a20c2dfdf6c2a56d61f10e054246",
-  "small.bin": "483c8356c273f0222f3b6d3dbe01ed489c995cb038001be56223f600d1af3f6b",
-  "small-core.js": "29a0263a0d52587a9eedcd56a59e17f2bd36e956d0eb93ec339b6a4108277d42",
+  "small.wasm": "9bdbb6b1b259a2d42255ec58f03085874b59330f444e32c3eee97c0c1e2d1891",
+  "small.bin": "27080f01fff039c9e6c25cb2182f10d9a7a9ef226b3ef60ef3bba7afa204d9fa",
+  "small-core.js": "7396d1c065db7c229c64b44cfa61c7cb879671f8e8fc802c69e1a29be0bfc3e1",
   "small-worker.js": "167e5eaf740c5735f02f710b93f7bb980a1bfed0ac02bbd39c5b29345904a2f8"
  }
 }
